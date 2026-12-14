@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Учитель — тот, чей uid записан в cfg/owner (первый созданный учительский аккаунт).
+    function teacher() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/cfg/owner)
+        && get(/databases/$(database)/documents/cfg/owner).data.uid == request.auth.uid;
+    }
+    // Ученики: документ можно прочитать, только зная его длинный случайный id
+    // (его даёт вход по имени и коду). Список всех учеников видит только учитель.
+    match /kids/{id} {
+      allow get: if true;
+      allow list, delete: if teacher();
+      allow create: if id.size() >= 16
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20
+        && request.resource.data.pin is string && request.resource.data.pin.size() == 4;
+      allow update: if request.resource.data.name is string && request.resource.data.name.size() <= 20;
+    }
+    // Запись входа: хеш(имя+код) -> id ученика.
+    match /logins/{h} {
+      allow get: if true;
+      allow create: if request.resource.data.kid is string && request.resource.data.kid.size() >= 16;
+      allow update, delete: if teacher();
+    }
+    match /cfg/owner {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if teacher();
+    }
+  }
+}
