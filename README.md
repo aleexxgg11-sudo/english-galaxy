@@ -7,11 +7,11 @@
 ## Как устроено
 
 - `index.html` — весь сайт: уроки, аккаунты, инопланетянин, кабинет учителя.
-- `firebase-config.js` — настройки базы. Пока там `null`, сайт работает «на этом устройстве»: прогресс хранится только в браузере.
+- `firebase-config.js` — настройки базы (проект Firebase `english-galaxy-e6049`, подключён 2026-12-15). Если поставить там `null`, сайт работает «на этом устройстве».
 - `firestore.rules` — правила доступа к базе (вставить в Firebase Console).
 - `sw.js`, `manifest.webmanifest`, `icon-*.png` — чтобы сайт ставился как приложение и открывался без интернета.
 
-## Подключение базы (один раз, ~10 минут, бесплатно)
+## Подключение базы (уже сделано; шаги на случай нового проекта)
 
 1. Зайти на https://console.firebase.google.com под своим Google-аккаунтом → **Create a project** → имя `english-galaxy` → Google Analytics можно выключить.
 2. Слева **Build → Firestore Database → Create database** → регион `eur3 (europe-west)` → **Start in production mode**.
