@@ -282,6 +282,28 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-of
 .klf{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:10px;max-width:560px;margin:6px 0 4px}
 .htext .err{margin:4px 0 10px;color:#ffb3b3}
 @media(max-width:700px){.klf{grid-template-columns:minmax(0,1fr) 100px;margin-inline:auto}.klf .big{grid-column:1/-1}}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px;margin-top:14px}
+.wc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 10px;border-radius:22px;background:#fff;color:var(--cink);border:3px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.wc:active,.wc.on{border-color:var(--c);box-shadow:0 5px 0 var(--c)}
+.wc b{font-size:22px;line-height:1.2}.wc small{color:var(--cmute);font-weight:800;font-size:15px}
+.wp{display:grid;place-items:center;height:96px}.wp>.e{font-size:70px}.wp .sw{width:84px;border-radius:22px}.wp svg{height:90px;width:auto}.wp .tx{font-size:46px;color:var(--c)}
+.wc.num1 .wp{height:60px}
+.rule{background:#fff;color:var(--cink);border-radius:24px;padding:18px 20px;margin-top:16px}
+.rule h2{font-size:25px}.rule p{margin:8px 0 12px}
+.rex{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:6px 0}.rex b{font-size:21px}.rex span{color:var(--cmute)}.rex .spk{width:42px;height:42px}
+.todo{padding-bottom:0}.todog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.tcard{background:var(--bg2);border-radius:26px;padding:20px}.tcard p{margin:8px 0 12px}.tcard h2{font-size:26px}.tcard .pbar{margin-top:4px}
+#lbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--mint);color:#0f0b37;padding:8px max(16px,3vw) max(8px,env(safe-area-inset-bottom));font-size:15px;line-height:1.25}
+#lbar b{display:block;font-weight:900}#lbar button{flex:none;min-height:44px;padding:6px 14px;border-radius:99px;background:#0f0b37;color:#fff;font-weight:800}
+.hasbar{padding-bottom:84px}.hasbar .toast{bottom:92px}
+.follow .nofol,.follow .nav .next,.follow .nav [data-act=prev],.follow .nav .skip,.follow .shead [data-act=lesson]{display:none!important}
+.panel details{border-radius:16px;background:var(--soft);padding:10px 14px}.panel summary{cursor:pointer;font-weight:800;min-height:32px}.panel details .chips{margin-top:10px}
+.chips input[type=checkbox]{min-height:0;padding:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.wx{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;background:var(--csoft);color:var(--cink);font-weight:900;font-size:22px}
+.over{overflow-y:auto}
+.tagr{display:inline-block;margin:4px 6px 0 0;padding:2px 10px;border-radius:99px;background:var(--soft);font-weight:800;font-size:14px}.tagr.bad{background:var(--bad);color:#fff}.tagr.ok{background:var(--ok);color:#fff}
+.plan{margin:12px 0 0;padding-left:1.3em;display:grid;gap:8px;max-width:70ch}
 header{padding-top:max(8px,env(safe-area-inset-top))}
 </style>
 </head>
@@ -715,7 +737,8 @@ const kid=()=>ME?KIDS[ME]:null;
 const LS=()=>LESSONS[S.les];
 const D=()=>{const k=kid();return(k&&k.done)||{}};
 const kk=()=>LS().secs[S.sec].ids[S.card];
-const isDone=x=>S.replay===S.les?!!REP[x]:!!D()[x];
+const doneP=x=>S.replay===S.les?!!REP[x]:!!D()[x];
+const isDone=x=>Q?(Q.t==='hw'?!!(((kid()||{}).hwd||{})[((kid()||{}).hw||{}).id]||{})[x]:!!REP[x]):LIVE||FOLLOW?!!REP[x]:doneP(x);
 const got=(L,i,dn=D())=>LESSONS[L].secs[i].ids.filter(x=>dn[x]).length;
 const lgot=(L,dn=D())=>LESSONS[L].secs.reduce((n,_,i)=>n+got(L,i,dn),0);
 const starsOf=k=>{const d=(k&&k.done)||{};return ALLC.reduce((n,x)=>n+(d[x]?1:0),0)};
@@ -785,7 +808,7 @@ function watchKid(id){
  if(MODE!=='cloud'||!id||(TEACHER&&unsubCls))return;
  unsubKid=FB.onSnapshot(kref(id),s=>{
   if(!s.exists()){if(!s.metadata.fromCache&&ME===id){delete KIDS[id];forget(id);ME=null;ACTING=false;toast('Аккаунт не найден');goHome()}return}
-  KIDS[id]=clone(s.data());remember(id);soft();
+  KIDS[id]=clone(s.data());remember(id);if(ME===id&&followLive()){hud();return}soft();
  },()=>setSync('err'));
 }
 function watchClass(){
@@ -794,7 +817,7 @@ function watchClass(){
  unsubCls=FB.onSnapshot(FB.collection(FS,'kids'),snap=>{
   const seen=new Set();snap.docs.forEach(d=>{seen.add(d.id);KIDS[d.id]=clone(d.data())});
   if(!snap.metadata.fromCache)for(const id of Object.keys(KIDS))if(!seen.has(id))delete KIDS[id];
-  soft();
+  onAnswer();soft();
  },e=>{toast('Нет доступа к классу: '+esc(e&&e.code||''));});
 }
 function stopClass(){if(unsubCls){unsubCls();unsubCls=null}for(const id of Object.keys(KIDS))if(id!==ME)delete KIDS[id];if(ME)watchKid(ME)}
@@ -859,13 +882,13 @@ function hud(){
  $('#starpill').hidden=$('#coinpill').hidden=!k;
  const kc=$('#kidc');kc.hidden=!k;if(k)kc.innerHTML=`<span class="mh">${alienSVG(k)}</span><span class="kn">${esc(k.name)}</span>`;
  $('#cls').hidden=!(S.teach&&dashOK());
- const inL=['lesson','card','final'].includes(S.view);
+ const inL=['lesson','card','final','words'].includes(S.view);
  $('#prog').style.width=(k?(inL?lgot(S.les)/LS().total:doneN()/ALL):0)*100+'%';
 }
 function applyT(){document.body.classList.toggle('teach',!!S.teach);$('#tch').setAttribute('aria-pressed',!!S.teach);$('#tch').textContent=S.teach?'Учитель ✓':'Учитель';$('#snd').setAttribute('aria-pressed',!S.mute);hud()}
 let PIN=null;
 function pinDots(){const v=$('#pinv');if(v&&PIN)v.innerHTML=[0,1,2,3].map(i=>`<i class="${i<PIN.buf.length?'f':''}"></i>`).join('')}
-function pinPad(title,sub,check,ok){over(`<h2>${title}</h2><p class="mute">${sub}</p><div class="pinv" id="pinv"></div><div class="pad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button class="pk" data-pin="${k}" aria-label="${k==='⌫'?'Стереть':k}">${k}</button>`:'<span></span>').join('')}</div><div class="row2 c"><button class="ghost" data-act="x">Отмена</button></div>`,true);PIN={check,ok,buf:''};$('#over').dataset.pin=1;pinDots()}
+function pinPad(title,sub,check,ok){over(`<h2>${title}</h2><p class="mute">${sub}</p><div class="pinv" id="pinv"></div><div class="pad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button class="pk" data-pin="${k}" aria-label="${k==='⌫'?'Стереть':k}">${k}</button>`:'<span></span>').join('')}</div><div class="row2 c"><button class="ghost" data-act="x">Отмена</button></div>`,true);PIN={check,ok,buf:''};$('#over').dataset.pad=1;pinDots()}
 function pinKey(k){
  if(!PIN)return;
  if(k==='⌫')PIN.buf=PIN.buf.slice(0,-1);else if(PIN.buf.length<4)PIN.buf+=k;
@@ -891,8 +914,9 @@ function goLesson(i){nav('#lesson-'+(i+1))}
 function route(){
  if(MODE==='boot')return;
  const h=location.hash,m=/^#lesson-(\d+)$/.exec(h);
- if(h==='#class'){if(S.teach&&dashOK())return classPage();}
+ if(h==='#class'){if(S.teach&&dashOK()){if(GOTK){const g=GOTK;GOTK=null;return tkidPage(g)}return classPage()}}
  if(!kid())return loginPage();
+ if(FOLLOW)return showLive();
  if(m&&LESSONS[+m[1]-1])return lessonPage(+m[1]-1);
  if(h==='#alien')return petPage();
  kidHome();
@@ -902,6 +926,7 @@ function soft(){
  hud();
  if($('#over'))return;
  const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
+ if(S.view==='tkid'&&DIRTY)return;
  const y=window.scrollY,f={login:loginPage,home:kidHome,teacher:classPage,tkid:k=>tkidPage(TK,k),pet:petPage}[S.view];
  if(f){f(1);window.scrollTo(0,y)}
 }
@@ -966,8 +991,8 @@ async function kidLogin(f){
  if(MODE==='cloud'&&!KIDS[id]){try{const s=await FB.getDoc(kref(id));if(!s.exists()){er.textContent='Аккаунт не найден';return}KIDS[id]=clone(s.data())}catch(e){er.textContent='Нет связи с базой.';return}}
  login(id);
 }
-function login(id,act){ME=id;ACTING=!!act;if(!act){lsSet('eg-me',id);remember(id)}S.replay=-1;REP={};watchKid(id);goHome()}
-function logout(){const a=ACTING;if(!a)lsSet('eg-me',null);if(unsubKid){unsubKid();unsubKid=null}if(MODE==='cloud'&&!unsubCls&&ME)delete KIDS[ME];ME=null;ACTING=false;if(a&&S.teach&&dashOK())nav('#class');else goHome()}
+function login(id,act){if(!act)endLive();Q=null;FOLLOW=null;ME=id;ACTING=!!act;if(!act){lsSet('eg-me',id);remember(id)}S.replay=-1;REP={};watchKid(id);drawBar();goHome()}
+function logout(){endLive();Q=null;FOLLOW=null;const a=ACTING;if(!a)lsSet('eg-me',null);if(unsubKid){unsubKid();unsubKid=null}if(MODE==='cloud'&&!unsubCls&&ME)delete KIDS[ME];ME=null;ACTING=false;drawBar();if(a&&S.teach&&dashOK())nav('#class');else goHome()}
 async function migrate(id){
  const all=lsGet(LKEY,{}),lk=all[id];if(!lk)return;
  try{
@@ -999,20 +1024,20 @@ function giftsPopup(){
 }
 function kidHome(keep){
  const k=kid();if(!k)return loginPage(keep);
- S.view='home';if(!keep)closeOver();hush();
+ S.view='home';Q=null;if(!keep)closeOver();hush();
  const nl=firstOpenLesson(),st=petStats(k);
- app.innerHTML=`<section class="hero band">${deco}<div class="hwrap"><div class="mascot"><button data-act="go-alien" aria-label="Мой инопланетянин" style="display:block;width:100%">${alienSVG(k)}</button><div class="bub">${st.full<40?"I'm hungry!":'Hi, '+esc(k.name)+'!'}</div></div><div class="htext"><span class="tag">${E('⭐','xs')} ${doneN()} из ${ALL} · ${E('🪙','xs')} ${coinsOf(k)} · уровень ${levelOf(k)}</span><h1>Привет, ${esc(k.name)}!</h1><p>${esc(k.alien)} ждёт тебя. Проходи уроки, получай звёзды и монетки, корми ${esc(k.alien)} и покупай ему шапки, домик и летающую тарелку.${st.full<40?` <b>${esc(k.alien)} проголодался!</b>`:''}</p><div class="row2"><button class="big" data-act="lesson" data-l="${nl}">${doneN()?'Продолжить':'Начать'}: урок ${nl+1} →</button><button class="ghost" data-act="go-alien">${E('👽')} Мой инопланетянин</button><button class="ghost" data-act="logout">${ACTING?'Закрыть ученика':'Выйти'}</button></div></div></div></section>
+ app.innerHTML=`<section class="hero band">${deco}<div class="hwrap"><div class="mascot"><button data-act="go-alien" aria-label="Мой инопланетянин" style="display:block;width:100%">${alienSVG(k)}</button><div class="bub">${st.full<40?"I'm hungry!":'Hi, '+esc(k.name)+'!'}</div></div><div class="htext"><span class="tag">${E('⭐','xs')} ${doneN()} из ${ALL} · ${E('🪙','xs')} ${coinsOf(k)} · уровень ${levelOf(k)}</span><h1>Привет, ${esc(k.name)}!</h1><p>${esc(k.alien)} ждёт тебя. Проходи уроки, получай звёзды и монетки, корми ${esc(k.alien)} и покупай ему шапки, домик и летающую тарелку.${st.full<40?` <b>${esc(k.alien)} проголодался!</b>`:''}</p><div class="row2"><button class="big" data-act="lesson" data-l="${nl}">${doneN()?'Продолжить':'Начать'}: урок ${nl+1} →</button><button class="ghost" data-act="go-alien">${E('👽')} Мой инопланетянин</button><button class="ghost" data-act="logout">${ACTING?'Закрыть ученика':'Выйти'}</button></div></div></div></section>${todoBlock(k)}
 <section class="band"><div class="wrap"><h2>Уроки</h2><div class="lgrid">${LESSONS.map((l,i)=>{const g=lgot(i);return `<button class="les" style="--c:${l.c}" data-act="lesson" data-l="${i}"><span class="planet"></span><span><small>Урок ${i+1} · ${l.secs.length} разделов · ${l.total} заданий</small><b>${l.t}</b><p>${l.ru}</p><span class="pbar"><i style="width:${g/l.total*100}%"></i></span><small>${E('⭐','xs')} ${g} из ${l.total}${g===l.total?' · пройден ✓':''}</small></span></button>`}).join('')}</div></div></section>`;
- hud();top0(keep);giftsPopup();
+ hud();top0(keep);bc('wait');giftsPopup();
 }
 
 /* ================= УРОК ================= */
 function lessonPage(L){
- S.view='lesson';S.les=L;if(S.replay!==L)S.replay=-1;closeOver();hush();
+ S.view='lesson';Q=null;S.les=L;if(S.replay!==L)S.replay=-1;closeOver();hush();
  const l=LS(),g=lgot(L);
  app.innerHTML=`<section class="hero band" style="--c:${l.c}">${deco}<div class="hwrap"><div class="mascot"><span class="planet lg" style="display:block;margin:auto"></span></div><div class="htext"><span class="tag">Урок ${L+1} · ${E('⭐','xs')} ${g} из ${l.total}</span><h1>${l.t}</h1><p>${l.ru}</p><div class="row2"><button class="big" data-act="go">${g===l.total?'Повторить урок':g?'Продолжить':'Начать урок'} →</button><button class="ghost" data-act="home">Все уроки</button></div></div></div></section>
 <section class="band"><div class="wrap"><h2>Разделы урока</h2><div class="grid">${l.secs.map((s,i)=>{const n=got(L,i),T=s.cards.length;return `<button class="st" style="--c:${s.c}" data-act="sec" data-s="${i}">${E(s.e)}<b>${i+1}. ${s.t}</b><span>${s.ru}</span><span class="meta">${E('⭐','xs')} ${n} из ${T}</span>${n===T?'<span class="okb">✓</span>':''}</button>`}).join('')}</div></div></section>`;
- hud();window.scrollTo(0,0);
+ hud();window.scrollTo(0,0);bc('wait');
 }
 const spk=t=>`<button class="spk" data-act="say" data-t="${esc(t)}" aria-label="Послушать">${SPK}</button>`;
 const qline=q=>`<div class="q">${spk(q.replace('___','…'))}<h2>${q.replace('___','<u class="gap"></u>')}</h2></div>`;
@@ -1038,15 +1063,15 @@ function card(auto=true){
  if(c.t==='build'){const ids=c.w.map((_,i)=>i);if(solved){cur.line=ids;cur.pool=[]}else{let p;do{p=sh(ids)}while(p.join()===ids.join());cur.line=[];cur.pool=p}}
  if(c.t==='count'){cur.order=sh(c.nums.map((_,i)=>i));cur.k=solved?c.nums.length:0}
  app.innerHTML=`<div class="lesson" style="--c:${s.c}">
-<div class="shead"><button class="ghost" data-act="lesson" data-l="${S.les}">← Урок ${S.les+1}</button><h1>${E(s.e)} ${S.sec+1}. ${s.t} <span>— ${s.ru}</span></h1><span class="cnt">${S.card+1} / ${s.cards.length}</span></div>
-<div class="dots">${s.ids.map((x,j)=>`<i class="${isDone(x)?'ok':''}${j===S.card?' now':''}"></i>`).join('')}</div>
+<div class="shead">${Q?'<button class="ghost" data-act="home">← Главная</button>':`<button class="ghost" data-act="lesson" data-l="${S.les}">← Урок ${S.les+1}</button>`}<h1>${Q?(Q.t==='hw'?'Домашка':'Повтори трудное'):`${E(s.e)} ${S.sec+1}. ${s.t}`} <span>— ${s.ru}</span></h1>${s.has?'<button class="ghost nofol" data-act="words">Объяснение</button>':''}<span class="cnt">${Q?`${Q.pos+1} / ${Q.list.length}`:`${S.card+1} / ${s.cards.length}`}</span></div>
+<div class="dots">${(Q?Q.list:s.ids).map((x,j)=>`<i class="${isDone(x)?'ok':''}${j===(Q?Q.pos:S.card)?' now':''}"></i>`).join('')}</div>
 <article class="card t-${c.t}">${body(c,solved)}</article>
 <div class="fb" id="fb"><span class="mini">${alienSVG(kid())}</span><p id="msg">${solved?'Уже пройдено. Жми «Дальше»':HINT[c.t]}</p></div>
 <div class="nav"><button class="ghost" data-act="prev">← Назад</button><button class="ghost skip" data-act="next">Пропустить</button><button class="next" id="next" data-act="next"${solved?'':' disabled'}>Дальше →</button></div>
 </div>`;
  if(c.t==='build')tiles();
  if(auto&&!S.mute&&(c.t==='pick'||c.t==='say'||c.t==='choice'||c.t==='count'))say(c.q.replace('___','…'));
- hud();window.scrollTo(0,0);
+ hud();window.scrollTo(0,0);bc('card');
 }
 function tiles(){
  const w=cur.c.w;
@@ -1058,40 +1083,49 @@ function fb(kind,html){const f=$('#fb');if(!f)return;f.className='fb '+kind;$('#
 function popPill(id){const p=$(id);if(!p)return;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}
 function solve(t){
  const key=kk(),k=kid(),first=!D()[key];
- if(S.replay===S.les)REP[key]=1;
- cur.solved=true;
+ REP[key]=1;cur.solved=true;
  const n=$('#next');if(n){n.disabled=false;n.focus({preventScroll:true})}
  ding();if(t)say(t);
- fb('good',any(PRAISE)+(t?`<i>${esc(t)}</i>`:''));
- const d=document.querySelectorAll('.dots i')[S.card];if(d)d.classList.add('ok');
- if(k&&first){
-  const L=S.les,l=LS(),s=l.secs[S.sec],dn={...D(),[key]:1},bon=k.bonus||{},b={};
-  if(s.ids.every(x=>dn[x])&&!bon[s.key])b[s.key]=5;
-  if(lgot(L,dn)===l.total&&!bon[l.id])b[l.id]=20;
-  const p={done:{[key]:1},at:Date.now()};if(Object.keys(b).length)p.bonus=b;
-  patch(ME,p);popPill('#starpill');popPill('#coinpill');
-  const sum=vals(b).reduce((a,v)=>a+v,0);if(sum)setTimeout(()=>{coinS();toast(`+${sum} ${E('🪙')} бонус за ${b[l.id]?'весь урок':'раздел'}!`)},500);
+ fb('good',any(PRAISE)+(t?`<i>${esc(t)}</i>`:'')+(FOLLOW?' <small>Ждём учителя</small>':''));
+ const d=document.querySelectorAll('.dots i')[Q?Q.pos:S.card];if(d)d.classList.add('ok');
+ if(k){
+  const L=S.les,l=LS(),s=l.secs[S.sec],dn={...D(),[key]:1},bon=k.bonus||{},b={},day=dayKey();
+  const p={at:Date.now(),days:{[day]:(+((k.days||{})[day])||0)+1}};
+  if(first){p.done={[key]:1};
+   if(s.ids.every(x=>dn[x])&&!bon[s.key])b[s.key]=5;
+   if(lgot(L,dn)===l.total&&!bon[l.id])b[l.id]=20}
+  if(Q&&Q.t==='hw'){const w=hwOf(k);if(w){p.hwd={[w.h.id]:{[key]:1}};if(w.ids.every(x=>x===key||w.d[x])&&!bon['hw_'+w.h.id])b['hw_'+w.h.id]=15}}
+  if(Q&&Q.t==='rev'&&!cur.bad&&(k.miss||{})[key])p.miss={[key]:0};
+  if(Object.keys(b).length)p.bonus=b;
+  patch(ME,p);if(first){popPill('#starpill');popPill('#coinpill')}
+  const sum=vals(b).reduce((a,v)=>a+v,0);if(sum)setTimeout(()=>{coinS();toast(`+${sum} ${E('🪙')} бонус за ${Q&&Q.t==='hw'?'домашку':b[l.id]?'весь урок':'раздел'}!`)},500);
+  tellTeacher({ok:1});
  }
  hud();
 }
-function wrong(){buzz();fb('bad',any(OOPS)+' <small>Попробуй ещё раз</small>')}
+function wrong(o){
+ buzz();fb('bad',any(OOPS)+' <small>Попробуй ещё раз</small>');
+ cur.bad=(cur.bad||0)+1;const k=kid(),key=kk();
+ if(k&&cur.bad===1)patch(ME,{miss:{[key]:(+((k.miss||{})[key])||0)+1}});
+ tellTeacher({t:String(o??'')});
+}
 function shakeEl(el){el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad')}
 function check(){
  const ok=cur.line.every((x,i)=>x===i),l=$('#line');
  if(ok){solve(cur.c.w.join(' ')+'.');l.classList.add('good')}
- else{wrong();shakeEl(l);setTimeout(()=>{l.classList.remove('bad');cur.pool=sh(cur.line);cur.line=[];tiles()},750)}
+ else{wrong(cur.line.map(i=>cur.c.w[i]).join(' '));shakeEl(l);setTimeout(()=>{l.classList.remove('bad');cur.pool=sh(cur.line);cur.line=[];tiles()},750)}
 }
-function next(){const s=LS().secs[S.sec];hush();if(S.card<s.cards.length-1){S.card++;card()}else secDone()}
-function prev(){hush();if(S.card>0){S.card--;card()}else if(S.sec>0){S.sec--;S.card=LS().secs[S.sec].cards.length-1;card()}else goLesson(S.les)}
-function firstOpen(i){const ids=LS().secs[i].ids;for(let j=0;j<ids.length;j++)if(!isDone(ids[j]))return j;return 0}
-function goNext(){const secs=LS().secs;for(let i=0;i<secs.length;i++)for(let j=0;j<secs[i].ids.length;j++)if(!isDone(secs[i].ids[j])){S.sec=i;S.card=j;card();return}S.replay=S.les;REP={};S.sec=0;S.card=0;card()}
+function next(){const s=LS().secs[S.sec];hush();if(FOLLOW)return;if(Q){if(Q.pos<Q.list.length-1){Q.pos++;qCard()}else qEnd();return}if(S.card<s.cards.length-1){S.card++;card()}else secDone()}
+function prev(){hush();if(FOLLOW)return;if(Q){if(Q.pos>0){Q.pos--;qCard()}else goHome();return}if(S.card>0){S.card--;card()}else if(S.sec>0){S.sec--;S.card=LS().secs[S.sec].cards.length-1;card()}else goLesson(S.les)}
+function firstOpen(i){const ids=LS().secs[i].ids;for(let j=0;j<ids.length;j++)if(!doneP(ids[j]))return j;return 0}
+function goNext(){const secs=LS().secs;for(let i=0;i<secs.length;i++)for(let j=0;j<secs[i].ids.length;j++)if(!doneP(secs[i].ids[j])){openSec(i);return}S.replay=S.les;REP={};S.sec=0;S.card=0;card()}
 function secDone(){
  const secs=LS().secs,i=S.sec;if(i===secs.length-1){final();return}
  const s=secs[i],nx=secs[i+1];
  fanfare();say('Great job!');
  over(`${E(s.e,'xl')}<h2>Great job!</h2><p>Раздел «${s.ru}» пройден: ${E('⭐','xs')} ${got(S.les,i)} из ${s.cards.length}</p><p class="mute">Дальше: ${nx.t} — ${nx.ru}</p><div class="row2 c"><button class="big" data-act="nextsec">Дальше →</button><button class="ghost" data-act="lesson" data-l="${S.les}">Все разделы</button></div>`);
 }
-function over(h,quiet){closeOver();const d=document.createElement('div');d.className='over';d.id='over';d.innerHTML=`<div class="win">${h}</div>`;document.body.appendChild(d);if(!quiet)confetti(d);const b=d.querySelector('.big');if(b)b.focus()}
+function over(h,quiet){closeOver();const d=document.createElement('div');d.className='over';d.id='over';if(quiet)d.dataset.soft=1;d.innerHTML=`<div class="win" role="dialog" aria-modal="true">${quiet?'<button class="wx" data-act="x" aria-label="Закрыть">✕</button>':''}${h}</div>`;document.body.appendChild(d);if(!quiet)confetti(d);const b=d.querySelector('.big');if(b)b.focus()}
 function closeOver(){const o=$('#over');if(o)o.remove();PIN=null}
 function confetti(host){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -1099,7 +1133,7 @@ function confetti(host){
  host.insertAdjacentHTML('beforeend',Array.from({length:44},(_,i)=>`<i class="cf" style="left:${Math.random()*100}%;background:${cols[i%6]};animation-delay:${(Math.random()*.7).toFixed(2)}s;animation-duration:${(1.8+Math.random()*1.6).toFixed(2)}s"></i>`).join(''));
 }
 function final(auto=true){
- S.view='final';closeOver();
+ S.view='final';closeOver();bc('wait');
  const L=S.les,l=LS(),n=lgot(L),nl=LESSONS[L+1],k=kid();
  const rows=l.secs.map((s,i)=>{const g=got(L,i),T=s.cards.length;return `<div class="brow"><span>${E(s.e)} ${s.t}</span><span class="bt"><i style="width:${g/T*100}%;background:${s.c}"></i></span><b>${g}/${T}</b></div>`}).join('');
  app.innerHTML=`<section class="hero band">${deco}<div class="hwrap"><div class="mascot">${alienSVG(k)}<div class="bub">Great job!</div></div><div class="htext"><span class="tag">Урок ${L+1} пройден</span><h1>You are a star!</h1><p class="big-n">${E('⭐')} ${n} из ${l.total} · ${E('🪙')} ${coinsOf(k)}</p><p><i>I had fun today! See you next time!</i></p><div class="row2">${nl?`<button class="big" data-act="lesson" data-l="${L+1}">Урок ${L+2}: ${nl.t} →</button>`:''}<button class="${nl?'ghost':'big'}" data-act="go-alien">${E('👽')} Покормить ${esc(k.alien)}</button><button class="ghost" data-act="again">Пройти ещё раз</button><button class="ghost" data-act="home">Все уроки</button></div></div></div></section>
@@ -1131,7 +1165,7 @@ function shopCard(k,it){
 }
 function petPage(keep){
  const k=kid();if(!k)return loginPage(keep);
- S.view='pet';if(!keep)closeOver();hush();
+ S.view='pet';Q=null;bc('wait');if(!keep)closeOver();hush();
  const eq=k.equip||{},h=HOME[eq.home]||HOME.moon,st=petStats(k),lv=levelOf(k),stars=starsOf(k),need=lv*15;
  const gifts=Object.values(k.gifts||{}).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,5);
  app.innerHTML=`<section class="band"><div class="wrap petg">
@@ -1172,14 +1206,16 @@ function buy(id){
 /* ================= УЧИТЕЛЬ ================= */
 function classPage(keep){
  if(!(S.teach&&dashOK()))return goHome();
+ if(!keep&&ACTING){endLive();ME=null;ACTING=false;Q=null;drawBar()}
  S.view='teacher';if(!keep)closeOver();hush();
  const list=sortedKids(),n=list.length,avg=n?Math.round(list.reduce((a,[,k])=>a+starsOf(k),0)/n/ALL*100):0,today=list.filter(([,k])=>k.at&&new Date(k.at).toDateString()===new Date().toDateString()).length;
  app.innerHTML=`<section class="band"><div class="wrap">
 <div class="shead"><h1 style="font-size:clamp(32px,5vw,48px)">Класс</h1><button class="big" data-act="newkid">+ Новый ученик</button></div>
 <div class="sum"><div><b>${n}</b><span>учеников</span></div><div><b>${avg}%</b><span>средний прогресс</span></div><div><b>${today}</b><span>занимались сегодня</span></div><div><b>${ALL}</b><span>заданий в ${LESSONS.length} уроках</span></div></div>
-${n?list.map(([id,k])=>`<div class="krow"><span class="mh">${alienSVG(k)}</span><div><b>${esc(k.name)}</b><small>${esc(k.alien)} · уровень ${levelOf(k)} · был(а): ${fmtD(k.at)}</small><div class="lbars">${LESSONS.map((l,i)=>`<span title="Урок ${i+1}: ${lgot(i,k.done||{})} из ${l.total}"><i style="width:${lgot(i,k.done||{})/l.total*100}%;background:${l.c}"></i></span>`).join('')}</div></div><div class="knum">${E('⭐','xs')} ${starsOf(k)}/${ALL}<br>${E('🪙','xs')} ${coinsOf(k)}</div><div class="kbtn"><button class="ghost" data-act="tk" data-id="${esc(id)}">Подробнее и награды</button><button class="ghost" data-act="actas" data-id="${esc(id)}">Вести урок</button></div></div>`).join(''):'<p class="note">Учеников пока нет. Нажмите «Новый ученик» или попросите детей создать аккаунт на главной.</p>'}
+${n?list.map(([id,k])=>`<div class="krow"><span class="mh">${alienSVG(k)}</span><div><b>${esc(k.name)}</b><small>был(а): ${fmtD(k.at)} · за 7 дней: ${week(k).n} заданий</small>${(w=>w?`<span class="tagr${w.ok?' ok':late(w)?' bad':''}">Домашка ${w.n}/${w.T}${w.ok?' ✓':late(w)?' · просрочена':''}</span>`:'')(hwOf(k))}${hardOf(k).length?`<span class="tagr">Повторить: ${hardOf(k).length}</span>`:''}<div class="lbars">${LESSONS.map((l,i)=>`<span title="Урок ${i+1}: ${lgot(i,k.done||{})} из ${l.total}"><i style="width:${lgot(i,k.done||{})/l.total*100}%;background:${l.c}"></i></span>`).join('')}</div></div><div class="knum">${E('⭐','xs')} ${starsOf(k)}/${ALL}<br>${E('🪙','xs')} ${coinsOf(k)}</div><div class="kbtn"><button class="ghost" data-act="lessonask" data-id="${esc(id)}">Начать урок</button><button class="ghost" data-act="tk" data-id="${esc(id)}">Домашка и награды</button>${k.live&&k.live.on&&Date.now()-k.live.at<54e5?`<button class="ghost danger" data-act="stoplive" data-id="${esc(id)}">Завершить прошлый урок</button>`:''}</div></div>`).join(''):'<p class="note">Учеников пока нет. Нажмите «Новый ученик» или попросите детей создать аккаунт на главной.</p>'}
 </div></section>
-<section class="band tips"><div class="wrap"><h2>Настройки учителя</h2>
+<section class="band tips"><div class="wrap"><h2>Как провести урок (45 минут)</h2><ol class="plan"><li><b>5 минут — повторение.</b> Начните урок и откройте у ученика «Повтори трудное».</li><li><b>10 минут — новая тема.</b> Откройте раздел: сначала идёт объяснение с карточками. Слушаем, повторяем, показываем.</li><li><b>20 минут — задания раздела.</b> Вслух и с движением: прыгаем, ищем цвета в комнате. Что не получилось, сайт запомнит.</li><li><b>5 минут — награда.</b> Подарок за старание и пара минут с инопланетянином.</li><li><b>5 минут — домашка и отчёт.</b> Задайте 1–2 раздела на 10 минут в день и отправьте родителям отчёт.</li></ol></div></section>
+<section class="band"><div class="wrap"><h2>Настройки учителя</h2>
 ${MODE==='cloud'?`<div class="panel"><p style="margin:0 0 10px">Вы вошли как учитель: <b>${esc(TEACHER&&TEACHER.email||'')}</b></p><button class="ghost" data-act="tout">Выйти из учительского аккаунта</button></div>`:'<div class="panel"><form id="tpin"><label>Новый код учителя для этого устройства (4 цифры)<input name="p" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label><button class="big" type="submit">Сменить код</button></form></div>'}
 <p class="note">${MODE==='cloud'?'<b>☁️ База подключена.</b> Ученики входят по имени и коду с любого устройства, вы видите их прогресс здесь в реальном времени.':'<b>📱 База не подключена</b> — видны только ученики этого устройства. Домашний прогресс можно добавить по «Коду прогресса» в карточке ученика.'} Пока включён режим учителя, правильные ответы в уроках подсвечены.</p>
 </div></section>`;
@@ -1187,12 +1223,13 @@ ${MODE==='cloud'?`<div class="panel"><p style="margin:0 0 10px">Вы вошли 
 }
 function tkidPage(id,keep){
  const k=KIDS[id];if(!k)return classPage(keep);
- S.view='tkid';TK=id;if(!keep)closeOver();hush();
+ S.view='tkid';TK=id;DIRTY=false;if(!keep)closeOver();hush();
  const its=SHOP.filter(it=>it.k!=='food'&&!FREE.includes(it.id)&&!hasIt(k,it.id));
  app.innerHTML=`<section class="band"><div class="wrap">
 <button class="ghost" data-act="cls">← Класс</button>
 <div class="thead" style="margin-top:14px"><span class="mh">${alienSVG(k)}</span><div><h1>${esc(k.name)}</h1><p class="mute" style="margin:4px 0">${esc(k.alien)} · уровень ${levelOf(k)} · ${E('⭐','xs')} ${starsOf(k)} из ${ALL} · ${E('🪙','xs')} ${coinsOf(k)} · был(а): ${fmtD(k.at)}</p><p style="margin:0">Код входа: <b id="kpin">••••</b> <button class="ghost" data-act="showpin">Показать</button></p></div></div>
-<div class="row2" style="margin-top:14px"><button class="big" data-act="actas" data-id="${esc(id)}">Вести урок за ученика →</button></div>
+<div class="row2" style="margin-top:14px"><button class="big" data-act="lessonask" data-id="${esc(id)}">Начать урок →</button><button class="ghost" data-act="report">Отчёт родителям</button></div>
+${hwForm(k)}${hardPanel(k)}
 <div class="panel"><h2>Наградить</h2><form id="aw">
 <div class="chips">${[0,5,10,20,50].map((v,i)=>`<label><input type="radio" name="c" value="${v}"${i===2?' checked':''}><span>${v?'+'+v+' 🪙':'Без монеток'}</span></label>`).join('')}</div>
 <label>Подарок для инопланетянина<select name="i"><option value="">Без подарка</option>${CATS.filter(([c])=>c!=='food').map(([c,n])=>{const o=its.filter(it=>it.k===c);return o.length?`<optgroup label="${n}">${o.map(it=>`<option value="${it.id}">${it.n}${it.gift?' 🎁 (только подарок)':''}</option>`).join('')}</optgroup>`:''}).join('')}</select></label>
@@ -1213,7 +1250,146 @@ function askText(title,label,val,max,onOk,pin){
 let ASK=null;
 function toast(h){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.innerHTML=h;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2800)}
 
+/* ================= СИСТЕМА ОБУЧЕНИЯ =================
+   Круг: объяснение темы -> задания -> домашка -> повторение ошибок.
+   Q — очередь заданий вне обычного урока: 'hw' (домашка) или 'rev' (трудные слова).
+   LIVE — учитель ведёт урок, ребёнок видит те же экраны на своём устройстве (поле live в его документе).
+   FOLLOW — это устройство ученика, которое следует за учителем. */
+const CPOS={};LESSONS.forEach((l,L)=>l.secs.forEach((s,i)=>s.ids.forEach((x,j)=>CPOS[x]=[L,i,j])));
+const SECK={};LESSONS.forEach((l,L)=>l.secs.forEach((s,i)=>SECK[s.key]=[L,i]));
+const RU={red:'красный',orange:'оранжевый',yellow:'жёлтый',green:'зелёный',blue:'синий',purple:'фиолетовый',pink:'розовый',brown:'коричневый',black:'чёрный',white:'белый',grey:'серый',
+cat:'кошка',dog:'собака',rabbit:'кролик',elephant:'слон',lion:'лев',monkey:'обезьяна',giraffe:'жираф',bird:'птица',bear:'медведь',mum:'мама',dad:'папа',sister:'сестра',brother:'брат',grandma:'бабушка',grandpa:'дедушка',
+books:'книги',pencil:'карандаш',ruler:'линейка',bag:'портфель',notebook:'тетрадь',crayons:'мелки',apple:'яблоко',banana:'банан',bread:'хлеб',milk:'молоко',cheese:'сыр','ice cream':'мороженое',cake:'торт',pizza:'пицца',
+ball:'мяч',doll:'кукла',car:'машинка',kite:'воздушный змей',robot:'робот',train:'поезд',balloon:'воздушный шарик','teddy bear':'плюшевый мишка',eyes:'глаза',ear:'ухо',nose:'нос',mouth:'рот',hand:'рука, ладонь',leg:'нога',foot:'стопа',
+'T-shirt':'футболка',dress:'платье',jeans:'джинсы',hat:'шляпа',shoes:'обувь',socks:'носки',jacket:'куртка',scarf:'шарф',house:'дом',door:'дверь',window:'окно',bed:'кровать',chair:'стул',sofa:'диван',TV:'телевизор',
+bedroom:'спальня',kitchen:'кухня',bathroom:'ванная','living room':'гостиная',garden:'сад',weekend:'выходные'};
+/* правила для разделов «Грамматика»: [заголовок, объяснение, примеры] */
+const RULES={
+l1_s6:[['Глагол to be: am, is, are','По-русски мы говорим «Я счастлив», а по-английски нужно маленькое слово-связка. Какое — зависит от того, о ком говорим.',[['I am happy.','Я счастлив(а).'],['She is my sister.','Она моя сестра.'],['They are friends.','Они друзья.']]],['have got и has got — «у меня есть»','I, you, we, they — have got. He, she, it — has got.',[['I have got a dog.','У меня есть собака.'],['She has got a cat.','У неё есть кошка.']]]],
+l2_s6:[['a или an','Так говорят про один предмет. Если слово начинается с гласного звука, говорим an, иначе a.',[['a banana','банан'],['an apple','яблоко'],['an egg','яйцо']]],['Где? in, on, under','in — внутри, on — сверху, under — снизу. Покажи рукой и назови!',[['The dog is in the box.','Собака в коробке.'],['The cat is on the table.','Кошка на столе.'],['The ball is under the table.','Мяч под столом.']]],['like и don’t like','Что любишь — I like. Что не любишь — I don’t like.',[['I like pizza.','Я люблю пиццу.'],["I don't like milk.",'Я не люблю молоко.']]]],
+l3_s6:[['can — умею','can одинаковый для всех: I can, she can, they can. Если не умеет — can’t.',[['A bird can fly.','Птица умеет летать.'],["A fish can't fly.",'Рыба не умеет летать.']]],['This is и These are','Один предмет — This is. Много предметов — These are.',[['This is my hat.','Это моя шляпа.'],['These are my shoes.','Это мои ботинки.']]]]};
+function wordsOf(s){
+ const o=[],seen={};
+ for(const c of s.cards){
+  if(c.t==='count'){if(typeof c.nums[0]==='string')c.nums.forEach((n,i)=>o.push({w:n,ru:c.sub?c.sub[i]:'',pic:TX(i+1)}));else [...c.nums].forEach(n=>o.push({w:nw(n),ru:'',pic:TX(n)}))}
+  else if(c.t==='pick'&&typeof c.a==='string'&&RU[c.a]&&!seen[c.a]){seen[c.a]=1;o.push({w:c.a,ru:RU[c.a],pic:COL[c.a]?SW(COL[c.a]):c.pic||''})}
+ }
+ return o;
+}
+LESSONS.forEach(l=>l.secs.forEach(s=>{s.words=['Grammar','Reading'].includes(s.t)?[]:wordsOf(s);s.rules=RULES[s.key]||[];s.has=!!(s.words.length||s.rules.length)}));
+const bigNum=w=>w.pic.includes('class="tx"');
+
+function wordsPage(L,i){
+ if(!kid())return goHome();
+ S.view='words';S.les=L;S.sec=i;closeOver();hush();
+ const s=LESSONS[L].secs[i];
+ app.innerHTML=`<div class="lesson wordsp" style="--c:${s.c}">
+<div class="shead">${Q?'':`<button class="ghost nofol" data-act="lesson" data-l="${L}">← Урок ${L+1}</button>`}<h1>${E(s.e)} ${s.t} <span>— ${s.ru}</span></h1></div>
+${s.rules.map(([h,t,ex])=>`<article class="rule"><h2>${h}</h2><p>${t}</p>${ex.map(([en,ru])=>`<div class="rex">${spk(en)}<b>${en}</b><span>${ru}</span></div>`).join('')}</article>`).join('')}
+${s.words.length?`<p class="mute" style="margin:14px 0 0">Нажми на карточку, послушай и повтори вслух.</p><div class="wgrid">${s.words.map(w=>`<button class="wc${bigNum(w)?' num1':''}" data-act="word" data-t="${esc(w.w)}"><span class="wp">${w.pic}</span><b>${w.w}</b>${w.ru?`<small>${w.ru}</small>`:''}</button>`).join('')}</div>`:''}
+<div class="nav" style="margin-top:22px">${s.words.length?'<button class="ghost" data-act="wordsall">Послушать всё</button>':''}<button class="next nofol" data-act="start-sec">К заданиям →</button></div></div>`;
+ hud();window.scrollTo(0,0);bc('words');
+}
+/* раздел открывается с объяснения, если ребёнок его ещё не начинал */
+function openSec(i){S.sec=i;S.card=firstOpen(i);const s=LS().secs[i];if(s.has&&!s.ids.some(doneP))wordsPage(S.les,i);else card()}
+
+/* ---------- домашка и трудные задания ---------- */
+let Q=null;
+const hwIds=h=>(h&&Array.isArray(h.secs)?h.secs:[]).filter(k=>SECK[k]).flatMap(k=>LESSONS[SECK[k][0]].secs[SECK[k][1]].ids);
+const hwOf=k=>{const h=k&&k.hw;if(!h||!h.id)return null;const ids=hwIds(h);if(!ids.length)return null;const d=(k.hwd||{})[h.id]||{},n=ids.filter(x=>d[x]).length;return{h,ids,d,n,T:ids.length,ok:n===ids.length}};
+const hardOf=k=>Object.entries((k&&k.miss)||{}).filter(([x,n])=>n>0&&CPOS[x]).sort((a,b)=>b[1]-a[1]).map(([x])=>x);
+const cardOf=x=>{const[L,i,j]=CPOS[x];return LESSONS[L].secs[i].cards[j]};
+const cardName=x=>{const c=cardOf(x);return c.w?c.w.join(' '):typeof c.a==='number'?nw(c.a):c.a||c.q};
+const secName=k=>{const p=SECK[k];return p?`${LESSONS[p[0]].secs[p[1]].ru} (урок ${p[0]+1})`:''};
+const dayKey=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const week=k=>{let n=0,days=0;for(let i=0;i<7;i++){const v=+((k.days||{})[dayKey(Date.now()-i*864e5)])||0;n+=v;if(v)days++}return{n,days}};
+const dueTxt=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('ru',{day:'numeric',month:'long'}):''};
+const late=w=>!w.ok&&w.h.due&&w.h.due<dayKey();
+function qStart(t){
+ const k=kid();if(!k)return;
+ const list=t==='hw'?(hwOf(k)||{ids:[]}).ids:hardOf(k).slice(0,15);
+ if(!list.length)return;
+ REP={};S.replay=-1;Q={t,list,pos:0};
+ if(t==='hw'){const p=list.findIndex(x=>!isDone(x));Q.pos=p<0?0:p}
+ qCard();
+}
+function qCard(){const[L,i,j]=CPOS[Q.list[Q.pos]];S.les=L;S.sec=i;S.card=j;card()}
+function qEnd(){
+ const k=kid(),hw=Q.t==='hw',left=Q.list.filter(x=>!isDone(x)).length;S.view='qend';closeOver();
+ app.innerHTML=`<section class="hero band">${deco}<div class="hwrap"><div class="mascot">${alienSVG(k)}<div class="bub">${left?'Almost!':'Great job!'}</div></div><div class="htext"><h1>${left?'Осталось ещё '+left:hw?'Домашка сделана!':'Трудное повторили!'}</h1><p>${left?'Вернись к пропущенным заданиям и закончи их.':hw?'Учитель уже видит, что всё готово.':'Задания, решённые с первого раза, больше не считаются трудными.'}</p><div class="row2">${left?`<button class="big" data-act="qagain">Доделать →</button>`:''}<button class="${left?'ghost':'big'}" data-act="go-alien">К инопланетянину</button><button class="ghost" data-act="home">На главную</button></div></div></div></section>`;
+ hud();window.scrollTo(0,0);if(!left){fanfare();say('Great job!')}
+}
+function todoBlock(k){
+ const w=hwOf(k),hard=hardOf(k);if(!w&&!hard.length)return'';
+ return `<section class="band todo"><div class="wrap todog">${w?`<div class="tcard"><h2>${w.ok?'Домашка сделана ✓':'Домашка'}</h2><p>${w.h.secs.filter(x=>SECK[x]).map(x=>esc(secName(x))).join(', ')}${w.h.text?`<br><i>«${esc(w.h.text)}»</i>`:''}</p><span class="pbar"><i style="width:${w.n/w.T*100}%"></i></span><p class="mute">${w.n} из ${w.T}${w.h.due?' · до '+dueTxt(w.h.due):''}${w.ok?'':' · за домашку +15 монеток'}</p>${w.ok?'':`<button class="big" data-act="hw">${w.n?'Продолжить':'Начать'} домашку →</button>`}</div>`:''}${hard.length?`<div class="tcard"><h2>Повтори трудное</h2><p>Здесь задания, где были ошибки: ${hard.slice(0,4).map(x=>esc(cardName(x))).join(', ')}${hard.length>4?' и другие':''}.</p><button class="ghost" data-act="rev">Повторить: ${Math.min(15,hard.length)} →</button></div>`:''}</div></section>`;
+}
+
+/* ---------- урок вместе на двух устройствах ---------- */
+let LIVE=null,FOLLOW=null,LEFT=lsGet('eg-left',''),GOTK=null;
+function bc(v){ /* учитель: показать этот же экран ученику */
+ if(!LIVE||!ACTING||ME!==LIVE.id)return;
+ const p=[v,S.les,S.sec,S.card].join('.');if(LIVE.p===p)return;LIVE.p=p;LIVE.ans='';
+ patch(ME,{live:{on:1,sid:LIVE.sid,v,l:S.les,s:S.sec,c:S.card,at:Date.now()}});drawBar();
+}
+function startLesson(id,both){
+ endLive();const sid='s'+Date.now().toString(36);
+ LIVE=both?{id,sid,p:'',ans:''}:null;S.teach=true;applyT();login(id,true);if(LIVE)bc('wait');drawBar();
+}
+function endLive(){if(!LIVE)return;const id=LIVE.id;LIVE=null;if(KIDS[id])patch(id,{live:{on:0,at:Date.now()}});drawBar()}
+function endLesson(){const id=ME;endLive();ME=null;ACTING=false;Q=null;REP={};GOTK=id;drawBar();nav('#class')}
+function drawBar(){
+ let b=$('#lbar');const k=kid(),on=(ACTING&&k)||FOLLOW;
+ document.body.classList.toggle('follow',!!FOLLOW);document.body.classList.toggle('hasbar',!!on);
+ if(!on){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='lbar';document.body.appendChild(b)}
+ const la=(k&&k.la)||{},here=LIVE&&la.sid===LIVE.sid;
+ b.innerHTML=FOLLOW?`<span><b>Урок с учителем</b> Экран переключает учитель</span><button data-act="leave">Выйти из урока</button>`
+ :`<span><b>Урок: ${esc(k.name)}</b> ${LIVE?(here?(LIVE.ans||'На связи: видит ваш экран'):'Ждём: пусть ученик войдёт на сайт со своего устройства'):'На этом устройстве'}</span><button data-act="endlesson">Закончить урок</button>`;
+}
+function onAnswer(){ /* учитель: пришёл ответ с устройства ученика */
+ if(!LIVE)return;const k=KIDS[LIVE.id];if(!k)return;const la=k.la||{};
+ if(la.sid===LIVE.sid&&S.view==='card'&&la.k===kk()){
+  LIVE.ans=la.ok?['say','read','choice'].includes(cur.c.t)?'Ученик нажал «Готово»':`Ответ верный${la.bad?', ошибок: '+la.bad:' с первого раза'}`:la.t?`Выбирает: «${esc(la.t)}» — неверно`:'';
+  if(la.ok&&!cur.solved){REP[la.k]=1;cur.solved=true;const n=$('#next');if(n)n.disabled=false;const d=document.querySelectorAll('.dots i')[S.card];if(d)d.classList.add('ok');fb('good','Ученик справился!');ding();hud()}
+ }
+ drawBar();
+}
+function tellTeacher(o){if(FOLLOW)patch(ME,{la:{sid:FOLLOW.sid,k:kk(),bad:cur.bad||0,ok:0,t:'',at:Date.now(),...o}})}
+function followLive(){ /* ученик: повторить экран учителя */
+ const k=kid(),v=k&&k.live,on=v&&v.on&&!ACTING&&v.sid!==LEFT&&Math.abs(Date.now()-(v.at||0))<54e5&&LESSONS[v.l]&&LESSONS[v.l].secs[v.s];
+ if(!on){if(FOLLOW){FOLLOW=null;REP={};drawBar();toast('Урок окончен. Молодец!');goHome()}return false}
+ const p=[v.sid,v.v,v.l,v.s,v.c].join('.');
+ if(!FOLLOW||FOLLOW.sid!==v.sid){FOLLOW={sid:v.sid,p:''};REP={};Q=null;S.replay=-1;patch(ME,{la:{sid:v.sid,k:'',ok:0,bad:0,t:'',at:Date.now()}})}
+ if(FOLLOW.p===p)return true;
+ FOLLOW.p=p;showLive();drawBar();return true;
+}
+function showLive(){
+ const v=kid().live;S.les=v.l;S.sec=v.s;S.card=LS().secs[v.s].cards[v.c]?v.c:0;
+ if(v.v==='card')return card();
+ if(v.v==='words')return wordsPage(v.l,v.s);
+ S.view='wait';closeOver();hush();
+ app.innerHTML=`<section class="band"><div class="wrap" style="text-align:center"><div class="mascot" style="margin:auto">${alienSVG(kid())}</div><h1 style="font-size:36px;margin-top:16px">Слушаем учителя</h1><p class="mute">Задание появится здесь само.</p></div></section>`;hud();
+}
+
+/* ---------- кабинет: блоки карточки ученика ---------- */
+function hwForm(k){
+ const w=hwOf(k);
+ return `<div class="panel"><h2>Домашка</h2>${w?`<p class="note" style="margin:0 0 14px"><b>${w.ok?'Сделана ✓':late(w)?'Просрочена':'Задана'}: ${w.n} из ${w.T}</b><br>${w.h.secs.filter(x=>SECK[x]).map(x=>esc(secName(x))).join(', ')}${w.h.due?' · до '+dueTxt(w.h.due):''} <button class="ghost" data-act="hwdel">Убрать</button></p>`:''}
+<form id="hwf">${LESSONS.map((l,L)=>`<details${L===firstL(k)?' open':''}><summary>Урок ${L+1}. ${l.t}</summary><div class="chips">${l.secs.map((s,i)=>`<label><input type="checkbox" name="sec" value="${s.key}"><span>${s.ru} · ${got(L,i,k.done||{})}/${s.cards.length}</span></label>`).join('')}</div></details>`).join('')}
+<div class="two"><label>Сделать до<input type="date" name="due" min="${dayKey()}"></label><label>Кому<select name="who"><option value="one">Только этому ученику</option><option value="all">Всему классу</option></select></label></div>
+<label>Записка ученику<input name="t" maxlength="80" placeholder="Например: читай вслух!"></label><button class="big" type="submit">Задать домашку</button><p class="mute" style="margin:0">Новая домашка заменяет прошлую.</p></form></div>`;
+}
+const firstL=k=>{for(let L=0;L<LESSONS.length;L++)if(lgot(L,k.done||{})<LESSONS[L].total)return L;return 0};
+function hardPanel(k){const h=hardOf(k);return `<div class="panel"><h2>Что повторить</h2>${h.length?`<p class="mute" style="margin:0 0 10px">Задания, где ученик ошибался. Они исчезают, когда он решит их с первого раза в «Повтори трудное».</p><ul class="gl" style="margin:0">${h.slice(0,12).map(x=>`<li>${esc(cardName(x))} <span class="mute">— ${esc(cardOf(x).q||'собрать предложение')}, ошибок: ${k.miss[x]}</span></li>`).join('')}</ul>`:'<p class="mute" style="margin:0">Ошибок пока нет.</p>'}</div>`}
+function report(k){
+ const w=hwOf(k),h=hardOf(k).slice(0,6),wk=week(k);
+ return [`${k.name} — английский, ${new Date().toLocaleDateString('ru',{day:'numeric',month:'long'})}`,`Пройдено заданий: ${starsOf(k)} из ${ALL}.`,...LESSONS.map((l,L)=>[l,lgot(L,k.done||{}),L]).filter(x=>x[1]).map(([l,n,L])=>`Урок ${L+1} (${l.ru.toLowerCase()}): ${n} из ${l.total}.`),`За последние 7 дней: ${wk.n} заданий, дней с занятиями: ${wk.days}.`,h.length?`Стоит повторить: ${h.map(cardName).join(', ')}.`:'',w?`Домашнее задание: ${w.h.secs.filter(x=>SECK[x]).map(secName).join(', ')}${w.h.due?', сделать до '+dueTxt(w.h.due):''}. Готово ${w.n} из ${w.T}.`:''].filter(Boolean).join('\n');
+}
+
 /* ================= СОБЫТИЯ ================= */
+let DIRTY=false;
+document.addEventListener('input',e=>{if(e.target.closest('#hwf,#aw,#addcode'))DIRTY=true});
+document.addEventListener('click',e=>{if(e.target.closest('summary'))DIRTY=true});
 document.addEventListener('submit',async e=>{
  e.preventDefault();const f=e.target;
  if(f.id==='nk'){createKid(f);return}
@@ -1225,10 +1401,14 @@ document.addEventListener('submit',async e=>{
  if(f.id==='aw'){const c=+f.c.value||0,it=f.i.value,t=f.t.value.trim();if(!c&&!it&&!t){toast('Выберите монетки, подарок или напишите сообщение');return}
   const g={coins:c,text:t,at:Date.now()};if(it)g.item=it;const p={gifts:{['g'+Date.now().toString(36)]:g}};if(it)p.owned={[it]:0};
   patch(TK,p);fanfare();toast('Награда отправлена! Ученик увидит её при входе');tkidPage(TK,1);return}
+ if(f.id==='hwf'){const secs=[...f.querySelectorAll('[name=sec]:checked')].map(x=>x.value);if(!secs.length){toast('Отметьте хотя бы один раздел');return}
+  const all=f.who.value==='all',ids=all?Object.keys(KIDS):[TK],hw={id:'h'+Date.now().toString(36),secs,due:f.due.value||'',text:f.t.value.trim(),at:Date.now()};
+  ids.forEach(i=>patch(i,{hw}));toast(all?'Домашка задана всему классу':'Домашка задана');tkidPage(TK,1);return}
  if(f.id==='addcode'){const o=fromCode(f.c.value);if(!o){toast('Код не распознан');return}const n=Object.keys(o).filter(x=>!(KIDS[TK].done||{})[x]).length;if(n)patch(TK,{done:o});toast(n?`Добавлено звёзд: ${n}`:'Новых звёзд в коде нет');tkidPage(TK,1);return}
 });
 document.addEventListener('click',async e=>{
  const pb=e.target.closest('[data-pin]');if(pb){pinKey(pb.dataset.pin);return}
+ if(e.target.id==='over'&&e.target.dataset.soft){closeOver();return}
  const b=e.target.closest('[data-act]');if(!b)return;
  const a=b.dataset.act,c=cur&&cur.c;
  if(a==='say'){say(b.dataset.t);return}
@@ -1236,21 +1416,21 @@ document.addEventListener('click',async e=>{
  if(a==='home'){goHome();return}
  if(a==='lesson'){goLesson(+b.dataset.l);return}
  if(a==='go'){goNext();return}
- if(a==='sec'){const i=+b.dataset.s;S.sec=i;S.card=firstOpen(i);card();return}
- if(a==='nextsec'){S.sec++;S.card=0;card();return}
+ if(a==='sec'){const i=+b.dataset.s;Q=null;openSec(i);return}
+ if(a==='nextsec'){closeOver();openSec(S.sec+1);return}
  if(a==='again'){S.replay=S.les;REP={};S.sec=0;S.card=0;card();return}
  if(a==='next'){next();return}
  if(a==='prev'){prev();return}
  if(a==='hint'){b.parentNode.classList.toggle('open');return}
  if(a==='newkid'){newKidForm();return}
- if(a==='pick-kid'){const id=b.dataset.id,x=known().find(z=>z.id===id),k=KIDS[id]||x;if(!k)return;if(S.teach&&dashOK()&&KIDS[id]){login(id,true);return}pinPad(`Привет, ${esc(k.name)}!`,'Введи свой код из 4 цифр',async v=>(await findKid(k.name,v))===id,async()=>{if(MODE==='cloud'&&!KIDS[id]){try{const s=await FB.getDoc(kref(id));if(!s.exists()){forget(id);toast('Аккаунт не найден');loginPage(1);return}KIDS[id]=clone(s.data())}catch(e){toast('Нет связи с базой');return}}login(id)});return}
+ if(a==='pick-kid'){const id=b.dataset.id,x=known().find(z=>z.id===id),k=KIDS[id]||x;if(!k)return;if(S.teach&&dashOK()&&KIDS[id]){login(id,true);return}pinPad(`Привет, ${esc(k.name)}!`,`Введи свой код из 4 цифр. Не помнишь — спроси учителя.${MODE==='cloud'?`<br><button class="ghost" style="margin-top:8px" data-act="forget" data-id="${esc(id)}">Это не я, убрать с этого устройства</button>`:''}`,async v=>(await findKid(k.name,v))===id,async()=>{if(MODE==='cloud'&&!KIDS[id]){try{const s=await FB.getDoc(kref(id));if(!s.exists()){forget(id);toast('Аккаунт не найден');loginPage(1);return}KIDS[id]=clone(s.data())}catch(e){toast('Нет связи с базой');return}}login(id)});return}
  if(a==='tout'){S.teach=false;applyT();FB.signOut(AU);toast('Вы вышли из учительского аккаунта');goHome();return}
  if(a==='treset'){const em=($('#tlf')||{}).e;const v=em&&em.value.trim();if(!v){$('#tlerr').textContent='Сначала впишите почту';return}try{await FB.sendPasswordResetEmail(AU,v);$('#tlerr').textContent='Письмо для смены пароля отправлено на '+v}catch(x){$('#tlerr').textContent=AUERR[x&&x.code]||'Не получилось отправить письмо'}return}
  if(a==='logout'){logout();return}
  if(a==='go-alien'){nav('#alien');return}
  if(a==='gift-ok'){closeOver();return}
  if(a==='mig'){b.disabled=true;migrate(b.dataset.id);return}
- if(a==='copy'){const t=($('#pcode')||{}).textContent||'';try{await navigator.clipboard.writeText(t);toast('Код скопирован')}catch(err){toast('Выделите код и скопируйте вручную')}return}
+ if(a==='copy'){const t=($('#pcode')||{}).textContent||'';try{await navigator.clipboard.writeText(t);toast('Скопировано')}catch(err){toast('Выделите код и скопируйте вручную')}return}
  if(a==='tab'){TAB=b.dataset.k;if(S.view!=='pet')return nav('#alien');petPage(1);const s=$('#shop');if(s)s.scrollIntoView({behavior:'smooth'});return}
  if(a==='petme'){petMe();return}
  if(a==='feed'){feed(b.dataset.id);return}
@@ -1260,7 +1440,20 @@ document.addEventListener('click',async e=>{
  if(a==='rename'){const k=kid();askText('Новое имя','Как зовут твоего инопланетянина?',k.alien,16,v=>{if(!v)return'Напиши имя';patch(ME,{alien:v});petPage(1)});return}
  if(a==='cls'){nav('#class');return}
  if(a==='tk'){tkidPage(b.dataset.id);return}
- if(a==='actas'){login(b.dataset.id,true);return}
+ if(a==='lessonask'){const id=b.dataset.id,k=KIDS[id];over(`<h2>Урок: ${esc(k.name)}</h2><p class="mute">Как занимаетесь сегодня?</p><div style="display:grid;gap:16px;margin-top:18px"><div><button class="big" style="width:100%" data-act="les1" data-id="${esc(id)}">На моём устройстве</button><p class="mute">Сидите рядом или показываете экран в звонке. Звёзды идут ученику.</p></div>${MODE==='cloud'?`<div><button class="big" style="width:100%" data-act="les2" data-id="${esc(id)}">Ученик со своего устройства</button><p class="mute">Он входит на сайт, его экран сам следует за вашим, а вы видите его ответы.</p></div>`:''}</div>`,true);return}
+ if(a==='les1'||a==='les2'){closeOver();startLesson(b.dataset.id,a==='les2');return}
+ if(a==='endlesson'){endLesson();return}
+ if(a==='stoplive'){patch(b.dataset.id,{live:{on:0,at:Date.now()}});classPage(1);return}
+ if(a==='leave'){LEFT=FOLLOW?FOLLOW.sid:'';lsSet('eg-left',LEFT);FOLLOW=null;REP={};drawBar();goHome();return}
+ if(a==='forget'){forget(b.dataset.id);closeOver();loginPage(1);return}
+ if(a==='word'){document.querySelectorAll('.wc').forEach(x=>x.classList.toggle('on',x===b));say(b.dataset.t);return}
+ if(a==='wordsall'){hush();const l=[...document.querySelectorAll('.wc')];let i=0;const st=()=>{l.forEach(x=>x.classList.remove('on'));if(i>=l.length||!l[0].isConnected)return;l[i].classList.add('on');say(l[i++].dataset.t,st,true)};st();return}
+ if(a==='words'){wordsPage(S.les,S.sec);return}
+ if(a==='start-sec'){if(Q)qCard();else{S.card=firstOpen(S.sec);card()}return}
+ if(a==='hw'||a==='rev'){qStart(a);return}
+ if(a==='qagain'){Q.pos=Math.max(0,Q.list.findIndex(x=>!isDone(x)));qCard();return}
+ if(a==='hwdel'){patch(TK,{hw:{id:'',secs:[],due:'',text:''}});tkidPage(TK,1);return}
+ if(a==='report'){const t=report(KIDS[TK]);over(`<h2 style="font-size:30px">Отчёт родителям</h2><div class="code" id="pcode" style="white-space:pre-wrap;text-align:left;border:2px solid var(--line)">${esc(t)}</div><div class="row2 c"><button class="big" data-act="copy">Скопировать</button></div>`,true);return}
  if(a==='showpin'){const k=KIDS[TK];if(k)$('#kpin').textContent=String(k.pin);return}
  if(a==='kpinset'){askText('Код входа','Новый код ученика (4 цифры)','',4,v=>{if(!/^\d{4}$/.test(v))return'Ровно 4 цифры';const id=TK;relogin(id,KIDS[id].name,v).then(()=>{toast('Код ученика изменён');tkidPage(id,1)}).catch(()=>toast('У другого ученика уже такое имя и код'))},1);return}
  if(a==='kname'){const k=KIDS[TK];askText('Имя ученика','Имя',k.name,20,v=>{if(!v)return'Напишите имя';if(MODE==='local'&&Object.entries(KIDS).some(([i,x])=>i!==TK&&String(x.name).toLowerCase()===v.toLowerCase()))return'Такое имя уже есть';const id=TK;relogin(id,v,String(k.pin)).then(()=>tkidPage(id,1)).catch(()=>toast('У другого ученика уже такое имя и код'))});return}
@@ -1275,7 +1468,7 @@ document.addEventListener('click',async e=>{
   if(cur.solved||b.classList.contains('bad'))return;
   const o=c.opts[+b.dataset.i];
   if(o===c.a){b.classList.add('good');solve(c.ok||(typeof o==='number'?nw(o):o))}
-  else{b.classList.add('bad');wrong()}
+  else{b.classList.add('bad');wrong(o)}
   return;
  }
  if(a==='said'){b.classList.add('on');solve(null);return}
@@ -1298,7 +1491,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('keydown',e=>{
  const o=$('#over');
- if(o&&o.dataset.pin){if(/^[0-9]$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('⌫');else if(e.key==='Escape')closeOver();return}
+ if(o&&o.dataset.pad){if(/^[0-9]$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('⌫');else if(e.key==='Escape')closeOver();return}
  if(o&&e.key==='Escape'){closeOver();return}
  if(S.view!=='card'||o)return;
  if(e.key==='ArrowRight'){const n=$('#next');if(n&&!n.disabled)next()}
