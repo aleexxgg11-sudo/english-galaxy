@@ -634,11 +634,249 @@ const L3=[
 ]}
 ];
 
+/* ---------- LESSON 4 ---------- */
+const CLOCK=(h,m=0)=>{const A=(a,r)=>[(50+r*Math.sin(a*Math.PI/180)).toFixed(1),(50-r*Math.cos(a*Math.PI/180)).toFixed(1)],H=A(h%12*30+m/2,23),M=A(m*6,34);return `<svg viewBox="0 0 100 100" width="190" height="190" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#4f6bff" stroke-width="5"/>${Array.from({length:12},(_,i)=>{const p=A((i+1)*30,37.5);return `<text x="${p[0]}" y="${(+p[1]+3.6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="900" fill="#1d1a45">${i+1}</text>`}).join('')}<path d="M50 50L${H.join(' ')}" stroke="#1d1a45" stroke-width="5.5" stroke-linecap="round"/><path d="M50 50L${M.join(' ')}" stroke="#ff4f87" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#1d1a45"/></svg>`};
+const OCL=h=>NUMW[h]+" o'clock",HALF=h=>'half past '+NUMW[h];
+const TIMES=[...[7,3,10,12,5].map(h=>[OCL(h),CLOCK(h)]),...[8,2,6].map(h=>[HALF(h),CLOCK(h,30)])];
+const DAY4={'get up':'🥱','wash my face':'🧼','brush my teeth':'🪥','have breakfast':'🥣','go to school':'🏫','do my homework':'📝','watch TV':'📺','read a book':'📖','go to bed':'🛌'};
+const PART4={morning:'🌅',afternoon:'🌞',evening:'🌆',night:'🌙'};
+const FREE4={'play football':'⚽','ride a bike':'🚴',draw:'🖍️',sing:'🎤',dance:'💃','play computer games':'🎮','listen to music':'🎧',cook:'🍳'};
+const BEN={text:['Hi! I am Ben.','I am nine.',"I get up at seven o'clock.",'I have breakfast and go to school.','My school is near my house.','In the afternoon I do my homework and play football.','In the evening I read a book.',"I go to bed at nine o'clock."],tt:"Ben's day"};
+const PS4='I, you, we, they — без -s · he, she, it — добавляем -s';
+const PT4='at — точное время · in the morning · on Monday';
+const YN4=['Yes, he does.',"No, he doesn't."];
+
+const L4=[
+{t:'Hello!',ru:'Разминка',e:'👋',c:'#ff7a59',cards:[
+ SAY(E('😊'),'How are you today?','Как у тебя дела сегодня?','I am fine, thank you!'),
+ SAY(E('📆'),'What day is it today?','Какой сегодня день недели?','Today is «день недели».'),
+ SAY(E('👕'),'What are you wearing?','Во что ты одет(а)?','I am wearing «одежда».'),
+ {t:'choice',q:'How do you feel today?',ru:'Как ты себя чувствуешь? Выбери и скажи',opts:[['great','🤩','I feel great!'],['good','🙂','I feel good.'],['sleepy','😴','I feel sleepy.'],['hungry','😋','I feel hungry.']]}
+]},
+{t:'My day',ru:'Мой день',e:'🌅',c:'#f5a623',cards:[
+ ...Object.keys(DAY4).map(k=>P(E(DAY4[k]),'What do I do every day?','Что я делаю каждый день?',k,pk(k,Object.keys(DAY4)),{ok:`I ${k} every day.`})),
+ P(E('🦷'),'I do it with a toothbrush.','Я делаю это зубной щёткой.','brush my teeth',['brush my teeth','read a book','watch TV'],{ic:DAY4,ok:'I brush my teeth.'}),
+ P(E('🌙'),'It is late. I am sleepy. It is time to…','Уже поздно, я хочу спать. Пора…','go to bed',['go to bed','get up','go to school'],{ic:DAY4,ok:'It is time to go to bed.'}),
+ SAY(E('🥣'),'What do you have for breakfast?','Что ты ешь на завтрак?','I have «еда» for breakfast.'),
+ SAY(E('🎭'),'Show me! Brush your teeth, wash your face, go to bed!','Покажи движениями: почисти зубы, умойся, ложись спать','Brush your teeth! Wash your face! Go to bed!')
+]},
+{t:'Time',ru:'Который час?',e:'⏰',c:'#4f6bff',cards:[
+ ...TIMES.map(([w,pic])=>P(pic,'What time is it?','Который час? Короткая стрелка показывает часы, длинная — минуты',w,pk(w,TIMES.map(x=>x[0])),{ok:`It is ${w}.`})),
+ P(TX('11:00'),'What time is it?','Который час?',OCL(11),[OCL(11),HALF(11),OCL(1)],{ok:"It is eleven o'clock."}),
+ P(TX('4:30'),'What time is it?','Который час?',HALF(4),[HALF(4),OCL(4),HALF(5)],{ok:'It is half past four.'}),
+ SAY(E('⏰'),'What time do you get up?','Во сколько ты встаёшь?',"I get up at seven o'clock."),
+ SAY(E('🛌'),'What time do you go to bed?','Во сколько ты ложишься спать?',"I go to bed at nine o'clock.")
+]},
+{t:'Parts of the day',ru:'Части дня',e:'🌞',c:'#ff8a3d',cards:[
+ ...Object.keys(PART4).map(k=>P(E(PART4[k]),'What part of the day is it?','Какая это часть дня?',k,pk(k,Object.keys(PART4)),{ok:`It is ${k}.`})),
+ P(E('🥣'),'When do you have breakfast?','Когда ты завтракаешь?','in the morning',['in the morning','in the evening','at night'],{ok:'I have breakfast in the morning.'}),
+ P(E('🦉'),'When do you see the moon and stars?','Когда видно луну и звёзды?','at night',['at night','in the morning','in the afternoon'],{ok:'I see the moon and stars at night.'}),
+ P(E('🌅'),"It is eight o'clock in the morning. What do you say?",'Восемь часов утра. Что ты скажешь?','Good morning!',['Good morning!','Good night!','Good evening!']),
+ P(E('🛌'),'You go to bed. What do you say?','Ты ложишься спать. Что ты скажешь?','Good night!',['Good night!','Good morning!','Hello!']),
+ SAY(E('💖'),'What is your favourite part of the day?','Какая твоя любимая часть дня?','My favourite part of the day is the «часть дня».')
+]},
+{t:'Free time',ru:'Свободное время',e:'🎮',c:'#25a99a',cards:[
+ ...Object.keys(FREE4).map(k=>P(E(FREE4[k]),'What do I do in my free time?','Что я делаю в свободное время?',k,pk(k,Object.keys(FREE4)),{ok:`I ${k} in my free time.`})),
+ P(E('🖼️'),'I have got a pencil and paper. I…','У меня есть карандаш и бумага. Я…','draw',['draw','sing','cook'],{ic:FREE4,ok:'I draw.'}),
+ SAY(E('🎨'),'Do you like drawing?','Ты любишь рисовать?',"Yes, I do. / No, I don't."),
+ SAY(E('🚴'),'Can you ride a bike?','Ты умеешь кататься на велосипеде?',"Yes, I can. / No, I can't."),
+ {t:'choice',q:'What do you want to do now?',ru:'Чем хочешь заняться сейчас? Выбери и покажи движением',opts:[['dance','💃','I want to dance!'],['sing','🎤','I want to sing!'],['draw','🖍️','I want to draw!'],['play football','⚽','I want to play football!']]}
+]},
+{t:'Numbers',ru:'Числа и минуты',e:'🔢',c:'#7b61ff',cards:[
+ {t:'count',q:'Count in fives!',ru:'Нажимай по порядку, прибавляя пять: 5, 10, 15… до 60. Так считают минуты',nums:[5,10,15,20,25,30,35,40,45,50,55,60]},
+ P(E('🌍'),'How many hours are there in a day?','Сколько часов в сутках?',24,[24,12,60],{ok:'There are twenty-four hours in a day.'}),
+ P(E('⏱️'),'How many minutes are there in an hour?','Сколько минут в часе?',60,[60,24,100],{ok:'There are sixty minutes in an hour.'}),
+ P(TX('15, 20, <i>?</i>, 30'),'What number is missing?','Какое число пропущено?',25,[25,52,35]),
+ P(TX('30 + 15 = <i>?</i>'),'Thirty plus fifteen is…','Сколько будет?',45,[45,35,54],{ok:'Thirty plus fifteen is forty-five!'}),
+ P(TX('60 − 10 = <i>?</i>'),'Sixty minus ten is…','Сколько будет?',50,[50,70,15],{ok:'Sixty minus ten is fifty!'})
+]},
+{t:'Grammar',ru:'Грамматика',e:'🐌',c:'#3fa84a',cards:[
+ ...[['👧','She ___ up at seven.','gets',['get','gets']],['🙋','I ___ up at eight.','get',['get','gets']],['👦','He ___ to school.','goes',['go','goes']],['👫','They ___ to school.','go',['go','goes']],['🐱','The cat ___ milk.','likes',['like','likes']],['👨‍👩‍👧','We ___ TV in the evening.','watch',['watch','watches']]].map(([p,q,a,o])=>P(E(p),q,PS4,a,o,{fixed:1,ok:q.replace('___',a)})),
+ ...[['⏰',"I get up ___ seven o'clock.",'at'],['🌅','I wash my face ___ the morning.','in'],['📅','I play football ___ Saturday.','on'],['🌆','I read ___ the evening.','in']].map(([p,q,a])=>P(E(p),q,PT4,a,['at','in','on'],{fixed:1,ok:q.replace('___',a)})),
+ ...[['⏰',['I','get up',"at seven o'clock"],'Я встаю в семь часов.'],['🥣',['She','has breakfast','in the morning'],'Она завтракает утром.'],['🎧',['He','listens to','music'],'Он слушает музыку.'],['📺',['We','watch TV','in the evening'],'Мы смотрим телевизор вечером.']].map(([p,w,ru])=>({t:'build',pic:E(p),w,ru}))
+]},
+{t:'Reading',ru:'Чтение',e:'📖',c:'#b35ee8',cards:[
+ {t:'read',...BEN,pics:['👦','⏰','⚽']},
+ P(0,'What time does Ben get up?','Во сколько Бен встаёт?',"at seven o'clock",["at seven o'clock","at nine o'clock",'at half past eight'],{...BEN,ok:"Ben gets up at seven o'clock."}),
+ P(0,'Where is his school?','Где его школа?','near his house',['near his house','in the park','in a big city'],{...BEN,ok:'His school is near his house.'}),
+ P(0,'When does he play football?','Когда он играет в футбол?','in the afternoon',['in the afternoon','in the morning','at night'],{...BEN,ok:'He plays football in the afternoon.'}),
+ P(0,'Does he read in the evening?','Он читает вечером?','Yes, he does.',YN4,{...BEN,fixed:1}),
+ P(0,"Does he go to bed at ten o'clock?",'Он ложится спать в десять часов?',"No, he doesn't.",YN4,{...BEN,fixed:1})
+]},
+{t:'Goodbye!',ru:'Завершение',e:'🏆',c:'#f0a500',cards:[
+ SAY(E('🌅'),'Tell me about your day.','Расскажи о своём дне: 3 предложения','I get up at seven. I go to school. I go to bed at nine.'),
+ SAY(E('🎮'),'Name three free time activities.','Назови три занятия для свободного времени','I draw, I sing, I ride a bike.'),
+ SAY(CLOCK(6),'What time is it?','Который час?',"It is six o'clock."),
+ {t:'choice',q:'Choose your favourite activity!',ru:'Что тебе понравилось больше всего?',opts:[['My day','🌅','I like my day!'],['Time','⏰','I like the clock!'],['Free time','🎮','I like free time!'],['Numbers','🔢','I like numbers!']]},
+ SAY(E('👋'),'Say goodbye!','Попрощайся с учителем','Goodbye! Have a good day!',{btn:'Goodbye!'})
+]}
+];
+
+/* ---------- LESSON 5 ---------- */
+const SEAS={spring:'🌷',summer:'🏖️',autumn:'🍂',winter:'⛄'};
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MRU=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const WEA={sunny:'☀️',rainy:'🌧️',cloudy:'☁️',snowy:'🌨️',windy:'🌬️',stormy:'⛈️',foggy:'🌫️',hot:'🥵',cold:'🥶'};
+const WCL={umbrella:'☂️',boots:'👢',gloves:'🧤',sunglasses:'🕶️',swimsuit:'🩱',cap:'🧢'};
+const NAT={sun:'🌞',moon:'🌛',star:'⭐',cloud:'☁️',tree:'🌳',flower:'🌼',mountain:'⛰️',rainbow:'🌈',leaf:'🍁'};
+const KATE={text:['Dear Anna,','I am on holiday with my family.','It is summer. It is hot and sunny today.','My brother is swimming in the sea.','My mum is reading a book under a big umbrella.','I am eating ice cream.','In the evening it is windy, and we fly a kite.','Love, Kate'],tt:"Kate's letter"};
+const ING='am, is, are + глагол с -ing — действие происходит прямо сейчас';
+const THR='There is — один предмет · There are — много';
+
+const L5=[
+{t:'Hello!',ru:'Разминка',e:'👋',c:'#ff7a59',cards:[
+ SAY(E('⏰'),'What time is it now?','Который сейчас час?',"It is «число» o'clock."),
+ SAY(E('🌅'),'What do you do in the morning?','Что ты делаешь утром?','I get up and have breakfast.'),
+ SAY(E('🪟'),'Look out of the window. What can you see?','Посмотри в окно. Что ты видишь?','I can see a tree and a car.'),
+ {t:'choice',q:"What's the weather like today?",ru:'Какая сегодня погода? Выбери и скажи',opts:[['sunny','☀️','It is sunny!'],['rainy','🌧️','It is rainy.'],['cloudy','☁️','It is cloudy.'],['snowy','🌨️','It is snowy!']]}
+]},
+{t:'Seasons',ru:'Времена года',e:'🍂',c:'#ff8a3d',cards:[
+ ...Object.keys(SEAS).map(k=>P(E(SEAS[k]),'What season is it?','Какое это время года?',k,pk(k,Object.keys(SEAS)),{ok:`It is ${k}.`})),
+ P(E('❄️'),'It is cold. We make a snowman.','Холодно. Мы лепим снеговика.','winter',['winter','summer','spring'],{ic:SEAS,ok:'It is winter!'}),
+ P(E('🌊'),'It is hot. We swim in the sea.','Жарко. Мы купаемся в море.','summer',['summer','winter','autumn'],{ic:SEAS,ok:'It is summer!'}),
+ P(E('🍁'),'The leaves are red and yellow.','Листья красные и жёлтые.','autumn',['autumn','spring','winter'],{ic:SEAS,ok:'It is autumn!'}),
+ P(E('🐣'),'The first flowers grow. Birds sing.','Растут первые цветы. Поют птицы.','spring',['spring','autumn','winter'],{ic:SEAS,ok:'It is spring!'}),
+ SAY(E('💖'),'What is your favourite season?','Какое твоё любимое время года?','My favourite season is «время года».')
+]},
+{t:'Months',ru:'Месяцы',e:'📅',c:'#8b6cff',cards:[
+ {t:'count',q:'Put the months in order!',ru:'Нажимай месяцы по порядку, начиная с January — января',nums:MON,sub:MRU,end:'Twelve months! Great job!'},
+ P(E('🎄'),'What month is after November?','Какой месяц после ноября?','December',['December','January','June'],{ok:'December is after November.'}),
+ P(E('🎒'),'What month is before September?','Какой месяц перед сентябрём?','August',['August','October','May'],{ok:'August is before September.'}),
+ P(E('🎆'),'What is the first month of the year?','Какой первый месяц года?','January',['January','March','December'],{ok:'January is the first month.'}),
+ P(E('🏖️'),'June, July and August are…','Июнь, июль и август — это…','summer',['summer','winter','autumn'],{ic:SEAS,ok:'June, July and August are summer.'}),
+ P(E('📆'),'How many months are there in a year?','Сколько месяцев в году?',12,[12,7,10],{ok:'There are twelve months in a year.'}),
+ SAY(E('🎂'),'When is your birthday?','Когда у тебя день рождения?','My birthday is in «месяц».')
+]},
+{t:'Weather',ru:'Погода',e:'⛅',c:'#3fa9ff',cards:[
+ ...Object.keys(WEA).map(k=>P(E(WEA[k]),"What's the weather like?",'Какая погода?',k,pk(k,Object.keys(WEA)),{ok:`It is ${k}.`})),
+ P(E('🪁'),"Let's fly a kite! The weather is…",'Давай запустим змея! Погода…','windy',['windy','foggy','hot'],{ic:WEA,ok:'It is windy.'}),
+ P(E('⛸️'),'We can skate on the ice. It is…','Можно кататься на коньках по льду. Сейчас…','cold',['cold','hot','rainy'],{ic:WEA,ok:'It is cold.'}),
+ SAY(E('🌧️'),'Do you like rain?','Ты любишь дождь?',"Yes, I do. / No, I don't."),
+ SAY(E('🎭'),'Show me! It is cold! It is hot! It is windy!','Покажи движениями: холодно, жарко, ветрено','It is cold! It is hot! It is windy!')
+]},
+{t:'What to wear',ru:'Что надеть',e:'☂️',c:'#ff4f87',cards:[
+ ...Object.keys(WCL).map(k=>item(WCL,k)),
+ P(E('🌧️'),'It is rainy. Take your…','Идёт дождь. Возьми свой…','umbrella',['umbrella','sunglasses','swimsuit'],{ic:WCL,ok:'Take your umbrella!'}),
+ P(E('🖐️'),'It is cold. Put them on your hands.','Холодно. Надень их на руки.','gloves',['gloves','boots','cap'],{ic:WCL,ok:'Put on your gloves!'}),
+ P(E('☀️'),'It is sunny. Wear them on your eyes.','Солнечно. Их носят на глазах.','sunglasses',['sunglasses','gloves','boots'],{ic:WCL,ok:'Put on your sunglasses!'}),
+ {t:'choice',q:'Pack your bag for the sea!',ru:'Собираемся на море! Что возьмёшь первым?',opts:[['swimsuit','🩱','I take my swimsuit!'],['sunglasses','🕶️','I take my sunglasses!'],['cap','🧢','I take my cap!'],['ball','⚽','I take my ball!']]}
+]},
+{t:'Nature',ru:'Природа',e:'🌈',c:'#25a99a',cards:[
+ ...Object.keys(NAT).map(k=>P(E(NAT[k]),'What can you see?','Что ты видишь?',k,pk(k,Object.keys(NAT)),{ok:`I can see ${['sun','moon'].includes(k)?'the':'a'} ${k}.`})),
+ P(E('🎨'),'It has got seven colours. It comes after rain.','У неё семь цветов. Она появляется после дождя.','rainbow',['rainbow','mountain','leaf'],{ic:NAT,ok:'It is a rainbow!'}),
+ P(E('🌃'),'We see it at night. It is big and white.','Мы видим её ночью. Она большая и белая.','moon',['moon','sun','tree'],{ic:NAT,ok:'It is the moon!'}),
+ SAY(E('🌳'),'What can you see in a park?','Что можно увидеть в парке?','I can see trees and flowers.')
+]},
+{t:'Grammar',ru:'Грамматика',e:'🐌',c:'#3fa84a',cards:[
+ ...[['🏃','He ___ running.','is'],['💃','I ___ dancing.','am'],['👫','They ___ playing.','are'],['🌧️','It ___ raining.','is']].map(([p,q,a])=>P(E(p),q,ING,a,['am','is','are'],{fixed:1,ok:q.replace('___',a)})),
+ ...[['🏊','What is he doing?','He is swimming.',['He is swimming.','He is sleeping.','He is eating.']],['😴','What is he doing?','He is sleeping.',['He is sleeping.','He is running.','He is reading.']],['👩‍🍳','What is she doing?','She is cooking.',['She is cooking.','She is drawing.','She is singing.']]].map(([p,q,a,o])=>P(E(p),q,'Что происходит прямо сейчас?',a,o)),
+ ...[['🌳','___ a tree in the garden.','There is'],['⭐','___ stars in the sky.','There are'],['🌈','___ a rainbow in the sky.','There is'],['🌷','___ ten flowers in the garden.','There are']].map(([p,q,a])=>P(E(p),q,THR,a,['There is','There are'],{fixed:1,ok:q.replace('___',a)})),
+ ...[['☔',['It','is','raining','now'],'Сейчас идёт дождь.'],['🍦',['I','am','eating','ice cream'],'Я ем мороженое.'],['☁️',['There are','clouds','in the sky'],'На небе облака.'],['❄️',['It','is','cold','in winter'],'Зимой холодно.']].map(([p,w,ru])=>({t:'build',pic:E(p),w,ru}))
+]},
+{t:'Reading',ru:'Чтение',e:'📖',c:'#b35ee8',cards:[
+ {t:'read',...KATE,pics:['👧','🏖️','🍦']},
+ P(0,'What season is it?','Какое время года?','summer',['summer','winter','spring'],{...KATE,ok:'It is summer.'}),
+ P(0,"What's the weather like today?",'Какая сегодня погода?','hot and sunny',['hot and sunny','cold and rainy','cloudy'],{...KATE,ok:'It is hot and sunny.'}),
+ P(0,'What is her brother doing?','Что делает её брат?','He is swimming.',['He is swimming.','He is reading.','He is eating ice cream.'],{...KATE}),
+ P(0,'Who is reading a book?','Кто читает книгу?','her mum',['her mum','her dad','Kate'],{...KATE,ok:'Her mum is reading a book.'}),
+ P(0,'What do they do in the evening?','Что они делают вечером?','They fly a kite.',['They fly a kite.','They watch TV.','They go to school.'],{...KATE})
+]},
+{t:'Goodbye!',ru:'Завершение',e:'🏆',c:'#f0a500',cards:[
+ SAY(E('🍂'),'Name the four seasons.','Назови четыре времени года','Spring, summer, autumn, winter.'),
+ SAY(E('⛄'),"What's the weather like in winter?",'Какая погода зимой?','It is cold and snowy in winter.'),
+ SAY(E('🧤'),'What do you wear in winter?','Что ты носишь зимой?','I wear a jacket, boots and gloves.'),
+ {t:'choice',q:'Choose your favourite activity!',ru:'Что тебе понравилось больше всего?',opts:[['Seasons','🍂','I like the seasons!'],['Months','📅','I like the months!'],['Weather','⛅','I like the weather!'],['Nature','🌈','I like nature!']]},
+ SAY(E('👋'),'Say goodbye!','Попрощайся с учителем','Goodbye! See you soon!',{btn:'Goodbye!'})
+]}
+];
+
+/* ---------- LESSON 6 ---------- */
+const CITY={school:'🏫',shop:'🏪',hospital:'🏥',park:'⛲',cinema:'🎬','café':'☕',bank:'🏦',station:'🚉',castle:'🏰',museum:'🏛️'};
+const TRAN={bus:'🚌',taxi:'🚕',bike:'🚲',plane:'✈️',ship:'🚢',boat:'⛵',helicopter:'🚁',tram:'🚋',motorbike:'🏍️'};
+const WAY={'turn left':'⬅️','turn right':'➡️','go straight on':'⬆️',stop:'🛑'};
+const JOB={doctor:'👩‍⚕️',teacher:'👩‍🏫','police officer':'👮',firefighter:'👨‍🚒',cook:'👨‍🍳',pilot:'👨‍✈️',farmer:'👨‍🌾',artist:'👩‍🎨'};
+const LIGHT=k=>`<svg viewBox="0 0 60 130" width="95" height="205" aria-hidden="true"><rect x="6" y="4" width="48" height="122" rx="16" fill="#1d1a45"/>${[['red','#e53935',26],['yellow','#fdd835',65],['green','#43a047',104]].map(([n,c,y])=>`<circle cx="30" cy="${y}" r="15" fill="${c}" opacity="${n===k?1:.18}"/>`).join('')}</svg>`;
+const ROWP=(...a)=>`<span class="rowe">${a.map(x=>E(x)).join('')}</span>`;
+const NICK={text:['My name is Nick.','I live in a big city.','I go to school by bus.','My mum is a doctor. She works in a hospital.','There is a park next to my house.','On Sunday we go to the zoo by train.','I like the monkeys, but my sister likes the elephants.','Then we eat pizza in a café.'],tt:"Nick's city"};
+const PL6='next to — рядом с · between — между';
+const BY6='by + транспорт: by bus, by train · пешком — on foot';
+
+const L6=[
+{t:'Hello!',ru:'Разминка',e:'👋',c:'#ff7a59',cards:[
+ SAY(E('⛅'),"What's the weather like today?",'Какая сегодня погода?','It is sunny and warm.'),
+ SAY(E('📅'),'What month is it?','Какой сейчас месяц?','It is «месяц».'),
+ SAY(E('🏙️'),'Do you live in a city or in a village?','Ты живёшь в городе или в деревне?','I live in a city. / I live in a village.'),
+ {t:'choice',q:'Where do you want to go today?',ru:'Куда хочешь пойти сегодня? Выбери и скажи',opts:[['park','⛲','I want to go to the park!'],['cinema','🎬','I want to go to the cinema!'],['zoo','🦒','I want to go to the zoo!'],['café','☕','I want to go to the café!']]}
+]},
+{t:'My city',ru:'Мой город',e:'🏙️',c:'#4f6bff',cards:[
+ ...Object.keys(CITY).map(k=>P(E(CITY[k]),'What place is it?','Что это за место?',k,pk(k,Object.keys(CITY)),{ok:`It is a ${k}.`})),
+ P(E('🤒'),'I am ill. I go to the…','Я болею. Я еду в…','hospital',['hospital','cinema','bank'],{ic:CITY,ok:'I go to the hospital.'}),
+ P(E('🍿'),'I want to watch a film. I go to the…','Я хочу посмотреть фильм. Я иду в…','cinema',['cinema','shop','station'],{ic:CITY,ok:'I go to the cinema.'}),
+ P(E('🥛'),'I want to buy milk. I go to the…','Я хочу купить молоко. Я иду в…','shop',['shop','museum','park'],{ic:CITY,ok:'I go to the shop.'}),
+ SAY(E('🏠'),'What is there near your house?','Что есть рядом с твоим домом?','There is a shop and a park near my house.')
+]},
+{t:'Transport',ru:'Транспорт',e:'🚌',c:'#f5a623',cards:[
+ ...Object.keys(TRAN).map(k=>P(E(TRAN[k]),'What is it?','Что это?',k,pk(k,Object.keys(TRAN)),{ok:`It is a ${k}.`})),
+ P(TX('<i>?</i>'),'It is big. It flies in the sky. It has got two wings.','Он большой, летает в небе, у него два крыла.','plane',['plane','bus','ship'],{ic:TRAN,ok:'It is a plane!'}),
+ P(TX('<i>?</i>'),'It has got two wheels. It has not got an engine.','У него два колеса и нет мотора.','bike',['bike','taxi','motorbike'],{ic:TRAN,ok:'It is a bike!'}),
+ SAY(E('🏫'),'How do you go to school?','Как ты добираешься до школы?','I go to school by bus. / I go to school on foot.'),
+ {t:'choice',q:'Choose your transport!',ru:'На чём отправимся в путешествие? Выбери и скажи',opts:[['plane','✈️',"Let's go by plane!"],['ship','🚢',"Let's go by ship!"],['bike','🚲',"Let's go by bike!"],['helicopter','🚁',"Let's go by helicopter!"]]}
+]},
+{t:'Directions',ru:'Как пройти',e:'🧭',c:'#25a99a',cards:[
+ ...Object.keys(WAY).map(k=>P(E(WAY[k]),'Where do I go?','Куда мне идти?',k,pk(k,Object.keys(WAY)),{ok:`${cap(k)}!`})),
+ P(LIGHT('red'),'The light is red.','Горит красный свет.','Stop!',['Stop!','Go!','Wait!'],{fixed:1,ok:'The light is red. Stop!'}),
+ P(LIGHT('yellow'),'The light is yellow.','Горит жёлтый свет.','Wait!',['Stop!','Go!','Wait!'],{fixed:1,ok:'The light is yellow. Wait!'}),
+ P(LIGHT('green'),'The light is green.','Горит зелёный свет.','Go!',['Stop!','Go!','Wait!'],{fixed:1,ok:'The light is green. Go!'}),
+ SAY(E('🤖'),'You are a robot! Go straight on. Turn left. Turn right. Stop!','Ты робот! Выполняй команды: прямо, налево, направо, стоп','Go straight on. Turn left. Turn right. Stop!'),
+ SAY(E('🗺️'),'Excuse me, where is the park?','Извините, где парк? Объясни дорогу','Go straight on and turn left.')
+]},
+{t:'Jobs',ru:'Профессии',e:'👮',c:'#ff4f87',cards:[
+ ...Object.keys(JOB).map(k=>P(E(JOB[k]),'What is the job?','Что это за профессия?',k,pk(k,Object.keys(JOB)),{ok:`This is ${art(k)}.`})),
+ P(E('🏥'),'Who works in a hospital?','Кто работает в больнице?','doctor',['doctor','pilot','farmer'],{ic:JOB,ok:'A doctor works in a hospital.'}),
+ P(E('🔥'),'Who puts out fires?','Кто тушит пожары?','firefighter',['firefighter','teacher','cook'],{ic:JOB,ok:'A firefighter puts out fires.'}),
+ P(E('✈️'),'Who flies a plane?','Кто управляет самолётом?','pilot',['pilot','artist','doctor'],{ic:JOB,ok:'A pilot flies a plane.'}),
+ SAY(E('🌟'),'What do you want to be?','Кем ты хочешь стать?','I want to be a «профессия».')
+]},
+{t:'Shopping',ru:'В магазине',e:'🛒',c:'#7b61ff',cards:[
+ ...[['🍎',5,[5,15,50],'five'],['🧸',20,[20,12,2],'twenty'],['⚽',13,[13,30,3],'thirteen'],['👟',45,[45,54,14],'forty-five']].map(([e,n,o,w])=>P(`<span class="mix">${E(e,'oe big')}<span class="tx">£${n}</span></span>`,'How much is it?','Сколько это стоит? £ — фунт, деньги в Англии',n,o,{ok:`It is ${w} pounds.`})),
+ P(TX('£10 + £5 = <i>?</i>'),'A toy is ten pounds. A book is five pounds. How much together?','Игрушка стоит 10 фунтов, книга — 5. Сколько вместе?',15,[15,50,5],{ok:'Fifteen pounds together!'}),
+ P(E('🍎'),'What do you say in a shop?','Как вежливо попросить яблоко в магазине?','Can I have an apple, please?',['Can I have an apple, please?','Give apple!','Good night, apple!']),
+ P(E('🛍️'),'Here you are!','Вот, пожалуйста! Что ты ответишь?','Thank you!',['Thank you!','Goodbye!','Sorry!']),
+ SAY(E('🍦'),'Ask for an ice cream!','Попроси мороженое. Учитель — продавец','Can I have an ice cream, please? How much is it? Thank you!')
+]},
+{t:'Grammar',ru:'Грамматика',e:'🐌',c:'#3fa84a',cards:[
+ P(ROWP('🏠','🌳','🏠'),'The tree is ___ the houses.',PL6,'between',['next to','between'],{fixed:1,ok:'The tree is between the houses.'}),
+ P(ROWP('🏫','🚲'),'The bike is ___ the school.',PL6,'next to',['next to','between'],{fixed:1,ok:'The bike is next to the school.'}),
+ P(ROWP('🚕','🐱','🚌'),'The cat is ___ the taxi and the bus.',PL6,'between',['next to','between'],{fixed:1,ok:'The cat is between the taxi and the bus.'}),
+ ...[['🚌','I go to school ___ bus.','by'],['🚶','I go to the park ___ foot.','on'],['🚉','We go to the zoo ___ train.','by']].map(([p,q,a])=>P(E(p),q,BY6,a,['by','on'],{fixed:1,ok:q.replace('___',a)})),
+ ...[['🤫','You ___ be quiet in a museum.','must'],['🚦','You ___ go when the light is red.',"mustn't"],['🧼','You ___ wash your hands.','must']].map(([p,q,a])=>P(E(p),q,"must — нужно, должен · mustn't — нельзя",a,['must',"mustn't"],{fixed:1,ok:q.replace('___',a)})),
+ ...[['🚌',['I','go to school','by bus'],'Я езжу в школу на автобусе.'],['🏪',['The shop','is','next to','the bank'],'Магазин рядом с банком.'],['👩‍⚕️',['My mum','is','a doctor'],'Моя мама врач.'],['⬅️',['Go straight on','and','turn left'],'Иди прямо и поверни налево.']].map(([p,w,ru])=>({t:'build',pic:E(p),w,ru}))
+]},
+{t:'Reading',ru:'Чтение',e:'📖',c:'#b35ee8',cards:[
+ {t:'read',...NICK,pics:['👦','🏙️','🚌']},
+ P(0,'How does Nick go to school?','Как Ник добирается до школы?','by bus',['by bus','by train','on foot'],{...NICK,ok:'Nick goes to school by bus.'}),
+ P(0,"What is his mum's job?",'Кем работает его мама?','a doctor',['a doctor','a teacher','a cook'],{...NICK,ok:'His mum is a doctor.'}),
+ P(0,'What is next to his house?','Что рядом с его домом?','a park',['a park','a hospital','a cinema'],{...NICK,ok:'There is a park next to his house.'}),
+ P(0,'When do they go to the zoo?','Когда они ездят в зоопарк?','on Sunday',['on Sunday','on Monday','on Friday'],{...NICK,ok:'They go to the zoo on Sunday.'}),
+ P(0,'Does his sister like the elephants?','Его сестре нравятся слоны?','Yes, she does.',['Yes, she does.',"No, she doesn't."],{...NICK,fixed:1})
+]},
+{t:'Goodbye!',ru:'Завершение',e:'🏆',c:'#f0a500',cards:[
+ SAY(E('🏙️'),'Name three places in a city.','Назови три места в городе','A park, a shop, a cinema.'),
+ SAY(E('🚌'),'Name three kinds of transport.','Назови три вида транспорта','A bus, a train, a plane.'),
+ SAY(E('👮'),'Name three jobs.','Назови три профессии','A doctor, a teacher, a pilot.'),
+ {t:'choice',q:'Choose your favourite activity!',ru:'Что тебе понравилось больше всего?',opts:[['My city','🏙️','I like the city!'],['Transport','🚌','I like transport!'],['Jobs','👮','I like jobs!'],['Shopping','🛒','I like shopping!']]},
+ SAY(E('👋'),'Say goodbye!','Попрощайся с учителем','Goodbye! Have a nice trip!',{btn:'Goodbye!'})
+]}
+];
+
 /* Новые уроки — в конец списка, каждому свой id: 'l4', 'l5'… Старые id не менять. */
 const LESSONS=[
  {id:'l1',t:'Hello, English!',ru:'Приветствие, цвета, числа до 20, животные, семья, школа',c:'#ff7a59',secs:L1},
  {id:'l2',t:"Let's party!",ru:'Погода, новые цвета, числа до 100, еда, игрушки, тело, предлоги',c:'#3fa9ff',secs:L2},
- {id:'l3',t:'My home, my week',ru:'Дни недели, одежда, дом и комнаты, обратный отсчёт, can, this и these',c:'#8b6cff',secs:L3}
+ {id:'l3',t:'My home, my week',ru:'Дни недели, одежда, дом и комнаты, обратный отсчёт, can, this и these',c:'#8b6cff',secs:L3},
+ {id:'l4',t:'My day',ru:'Распорядок дня, который час, части дня, свободное время, минуты, he gets up',c:'#f5a623',secs:L4},
+ {id:'l5',t:'Sunny or snowy?',ru:'Времена года, месяцы, погода, природа, что происходит сейчас, there is и there are',c:'#25a99a',secs:L5},
+ {id:'l6',t:'In the city',ru:'Места в городе, транспорт, как пройти, профессии, покупки, must и mustn’t',c:'#ff4f87',secs:L6}
 ];
 LESSONS.forEach(l=>l.total=l.secs.reduce((n,s)=>n+s.cards.length,0));
 const ALL=LESSONS.reduce((n,l)=>n+l.total,0);
@@ -1262,17 +1500,32 @@ cat:'кошка',dog:'собака',rabbit:'кролик',elephant:'слон',li
 books:'книги',pencil:'карандаш',ruler:'линейка',bag:'портфель',notebook:'тетрадь',crayons:'мелки',apple:'яблоко',banana:'банан',bread:'хлеб',milk:'молоко',cheese:'сыр','ice cream':'мороженое',cake:'торт',pizza:'пицца',
 ball:'мяч',doll:'кукла',car:'машинка',kite:'воздушный змей',robot:'робот',train:'поезд',balloon:'воздушный шарик','teddy bear':'плюшевый мишка',eyes:'глаза',ear:'ухо',nose:'нос',mouth:'рот',hand:'рука, ладонь',leg:'нога',foot:'стопа',
 'T-shirt':'футболка',dress:'платье',jeans:'джинсы',hat:'шляпа',shoes:'обувь',socks:'носки',jacket:'куртка',scarf:'шарф',house:'дом',door:'дверь',window:'окно',bed:'кровать',chair:'стул',sofa:'диван',TV:'телевизор',
-bedroom:'спальня',kitchen:'кухня',bathroom:'ванная','living room':'гостиная',garden:'сад',weekend:'выходные'};
+bedroom:'спальня',kitchen:'кухня',bathroom:'ванная','living room':'гостиная',garden:'сад',weekend:'выходные',
+'get up':'вставать','wash my face':'умываться','brush my teeth':'чистить зубы','have breakfast':'завтракать','go to school':'идти в школу','do my homework':'делать уроки','watch TV':'смотреть телевизор','read a book':'читать книгу','go to bed':'ложиться спать',
+"seven o'clock":'семь часов',"three o'clock":'три часа',"ten o'clock":'десять часов',"twelve o'clock":'двенадцать часов',"five o'clock":'пять часов','half past eight':'половина девятого','half past two':'половина третьего','half past six':'половина седьмого',
+morning:'утро',afternoon:'день (после обеда)',evening:'вечер',night:'ночь','Good morning!':'Доброе утро!','Good night!':'Спокойной ночи!',
+'play football':'играть в футбол','ride a bike':'кататься на велосипеде',draw:'рисовать',sing:'петь',dance:'танцевать','play computer games':'играть в компьютерные игры','listen to music':'слушать музыку',
+spring:'весна',summer:'лето',autumn:'осень',winter:'зима',sunny:'солнечно',rainy:'дождливо',cloudy:'облачно',snowy:'снежно',windy:'ветрено',stormy:'гроза',foggy:'туманно',hot:'жарко',cold:'холодно',
+umbrella:'зонт',boots:'сапоги',gloves:'перчатки',sunglasses:'солнечные очки',swimsuit:'купальник',cap:'кепка',sun:'солнце',moon:'луна',star:'звезда',cloud:'облако',tree:'дерево',flower:'цветок',mountain:'гора',rainbow:'радуга',leaf:'лист',
+school:'школа',shop:'магазин',hospital:'больница',park:'парк',cinema:'кинотеатр','café':'кафе',bank:'банк',station:'вокзал',castle:'замок',museum:'музей',
+bus:'автобус',taxi:'такси',bike:'велосипед',plane:'самолёт',ship:'корабль',boat:'лодка',helicopter:'вертолёт',tram:'трамвай',motorbike:'мотоцикл',
+'turn left':'поверни налево','turn right':'поверни направо','go straight on':'иди прямо',stop:'остановись','Stop!':'Стой!','Wait!':'Жди!','Go!':'Иди!',
+doctor:'врач',teacher:'учитель','police officer':'полицейский',firefighter:'пожарный',pilot:'пилот',farmer:'фермер',artist:'художник','Can I have an apple, please?':'Можно мне яблоко, пожалуйста?','Thank you!':'Спасибо!'};
+/* cook — и «готовить», и «повар»: перевод зависит от раздела */
+const RU2={l4_s4:{cook:'готовить'},l6_s4:{cook:'повар'}};
 /* правила для разделов «Грамматика»: [заголовок, объяснение, примеры] */
 const RULES={
 l1_s6:[['Глагол to be: am, is, are','По-русски мы говорим «Я счастлив», а по-английски нужно маленькое слово-связка. Какое — зависит от того, о ком говорим.',[['I am happy.','Я счастлив(а).'],['She is my sister.','Она моя сестра.'],['They are friends.','Они друзья.']]],['have got и has got — «у меня есть»','I, you, we, they — have got. He, she, it — has got.',[['I have got a dog.','У меня есть собака.'],['She has got a cat.','У неё есть кошка.']]]],
 l2_s6:[['a или an','Так говорят про один предмет. Если слово начинается с гласного звука, говорим an, иначе a.',[['a banana','банан'],['an apple','яблоко'],['an egg','яйцо']]],['Где? in, on, under','in — внутри, on — сверху, under — снизу. Покажи рукой и назови!',[['The dog is in the box.','Собака в коробке.'],['The cat is on the table.','Кошка на столе.'],['The ball is under the table.','Мяч под столом.']]],['like и don’t like','Что любишь — I like. Что не любишь — I don’t like.',[['I like pizza.','Я люблю пиццу.'],["I don't like milk.",'Я не люблю молоко.']]]],
-l3_s6:[['can — умею','can одинаковый для всех: I can, she can, they can. Если не умеет — can’t.',[['A bird can fly.','Птица умеет летать.'],["A fish can't fly.",'Рыба не умеет летать.']]],['This is и These are','Один предмет — This is. Много предметов — These are.',[['This is my hat.','Это моя шляпа.'],['These are my shoes.','Это мои ботинки.']]]]};
+l3_s6:[['can — умею','can одинаковый для всех: I can, she can, they can. Если не умеет — can’t.',[['A bird can fly.','Птица умеет летать.'],["A fish can't fly.",'Рыба не умеет летать.']]],['This is и These are','Один предмет — This is. Много предметов — These are.',[['This is my hat.','Это моя шляпа.'],['These are my shoes.','Это мои ботинки.']]]],
+l4_s6:[['Он и она: добавляем -s','I, you, we, they — глагол как есть. He, she, it — добавляем -s.',[['I get up at seven.','Я встаю в семь.'],['She gets up at eight.','Она встаёт в восемь.'],['He goes to school.','Он ходит в школу.']]],['Когда? at, in, on','at — точное время, in — часть дня, on — день недели.',[["at seven o'clock",'в семь часов'],['in the morning','утром'],['on Monday','в понедельник']]]],
+l5_s6:[['Что происходит сейчас?','Берём am, is или are и добавляем к глаголу -ing.',[['I am eating.','Я ем (сейчас).'],['He is running.','Он бежит.'],['They are playing.','Они играют.'],['It is raining.','Идёт дождь.']]],['There is и There are','Так говорят, что где-то что-то есть. Один предмет — There is, много — There are.',[['There is a tree in the garden.','В саду есть дерево.'],['There are stars in the sky.','На небе звёзды.']]]],
+l6_s6:[['Где? next to, between','next to — рядом, between — между двумя предметами.',[['The shop is next to the bank.','Магазин рядом с банком.'],['The tree is between the houses.','Дерево между домами.']]],['На чём? by bus, on foot','Про транспорт говорим by. Пешком — on foot.',[['I go to school by bus.','Я езжу в школу на автобусе.'],['I go to the park on foot.','Я хожу в парк пешком.']]],['must и mustn’t','must — нужно, mustn’t — нельзя.',[['You must wash your hands.','Нужно мыть руки.'],["You mustn't run here.",'Здесь нельзя бегать.']]]]};
 function wordsOf(s){
  const o=[],seen={};
  for(const c of s.cards){
   if(c.t==='count'){if(typeof c.nums[0]==='string')c.nums.forEach((n,i)=>o.push({w:n,ru:c.sub?c.sub[i]:'',pic:TX(i+1)}));else [...c.nums].forEach(n=>o.push({w:nw(n),ru:'',pic:TX(n)}))}
-  else if(c.t==='pick'&&typeof c.a==='string'&&RU[c.a]&&!seen[c.a]){seen[c.a]=1;o.push({w:c.a,ru:RU[c.a],pic:COL[c.a]?SW(COL[c.a]):c.pic||''})}
+  else if(c.t==='pick'&&typeof c.a==='string'&&(RU[c.a]||(RU2[s.key]||{})[c.a])&&!seen[c.a]){seen[c.a]=1;o.push({w:c.a,ru:(RU2[s.key]||{})[c.a]||RU[c.a],pic:COL[c.a]?SW(COL[c.a]):c.pic||''})}
  }
  return o;
 }
