@@ -213,8 +213,9 @@ header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px max(16
 .win form{display:grid;gap:12px;text-align:left;margin-top:8px}
 .win label{display:grid;gap:4px;font-weight:800}
 .win.wide{max-width:520px}
-input,select{font:inherit;font-size:17px;padding:10px 14px;border-radius:14px;border:3px solid var(--line);background:#fff;color:var(--cink);min-height:48px;width:100%}
-input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:17px;padding:10px 14px;border-radius:14px;border:3px solid var(--line);background:#fff;color:var(--cink);min-height:48px;width:100%}
+textarea{resize:vertical;display:block}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .skins{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .skins label,.chips label{cursor:pointer;position:relative}
 .skins input,.chips input{position:absolute;opacity:0;width:1px;height:1px}
@@ -291,6 +292,11 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-of
 .rule{background:#fff;color:var(--cink);border-radius:24px;padding:18px 20px;margin-top:16px}
 .rule h2{font-size:25px}.rule p{margin:8px 0 12px}
 .rex{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:6px 0}.rex b{font-size:21px}.rex span{color:var(--cmute)}.rex .spk{width:42px;height:42px}
+.hwt{white-space:pre-line;overflow-wrap:anywhere;font-weight:700}
+.files{display:grid;gap:8px;margin:0 0 14px}.files .ghost{justify-content:flex-start;text-align:left;border-radius:16px;width:100%}.files span,.fpick span{overflow-wrap:anywhere;min-width:0}
+.fpick{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:8px}.fpick li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:16px;padding:6px 6px 6px 14px}
+.panel label.addf{display:inline-flex;cursor:pointer;margin-top:6px;position:relative}.addf input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.addf:focus-within{outline:3px solid var(--sun)}
+.win.fwin{max-width:min(920px,100%);max-height:calc(100dvh - 32px);overflow:auto}.win .fname{font-size:24px;overflow-wrap:anywhere;padding:0 40px}#fbox img{max-width:100%;max-height:66dvh;border-radius:14px;display:block;margin:auto}#fbox audio{width:100%}#fbox a.big,#fbox a.ghost{text-decoration:none;display:inline-flex;align-items:center}
 .todo{padding-bottom:0}.todog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
 .tcard{background:var(--bg2);border-radius:26px;padding:20px}.tcard p{margin:8px 0 12px}.tcard h2{font-size:26px}.tcard .pbar{margin-top:4px}
 #lbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--mint);color:#0f0b37;padding:8px max(16px,3vw) max(8px,env(safe-area-inset-bottom));font-size:15px;line-height:1.25}
@@ -1446,7 +1452,7 @@ function solve(t){
   if(first){p.done={[key]:1};
    if(s.ids.every(x=>dn[x])&&!bon[s.key])b[s.key]=5;
    if(lgot(L,dn)===l.total&&!bon[l.id])b[l.id]=20}
-  if(Q&&Q.t==='hw'){const w=hwOf(k);if(w){p.hwd={[w.h.id]:{[key]:1}};if(w.ids.every(x=>x===key||w.d[x])&&!bon['hw_'+w.h.id])b['hw_'+w.h.id]=15}}
+  if(Q&&Q.t==='hw'){const w=hwOf(k);if(w){p.hwd={[w.h.id]:{[key]:1}};if(w.ids.every(x=>x===key||w.d[x])&&(!w.own||w.d.own)&&!bon['hw_'+w.h.id])b['hw_'+w.h.id]=15}}
   if(Q&&Q.t==='rev'&&!cur.bad&&(k.miss||{})[key])p.miss={[key]:0};
   if(Object.keys(b).length)p.bonus=b;
   patch(ME,p);if(first){popPill('#starpill');popPill('#coinpill')}
@@ -1591,7 +1597,7 @@ ${MODE==='cloud'?`<div class="panel"><p style="margin:0 0 10px">Вы вошли 
 function tkidPage(id,keep){
  const k=KIDS[id];if(!k)return classPage(keep);
  S.view='tkid';TK=id;DIRTY=false;if(!keep)closeOver();hush();
- const its=SHOP.filter(it=>it.k!=='food'&&!FREE.includes(it.id)&&!hasIt(k,it.id));
+ const its=SHOP.filter(it=>it.k!=='food'&&!FREE.includes(it.id)&&!hasIt(k,it.id));PICK=[];
  app.innerHTML=`<section class="band"><div class="wrap">
 <button class="ghost" data-act="cls">← Класс</button>
 <div class="thead" style="margin-top:14px"><span class="mh">${alienSVG(k)}</span><div><h1>${esc(k.name)}</h1><p class="mute" style="margin:4px 0">${esc(k.alien)} · уровень ${levelOf(k)} · ${E('⭐','xs')} ${starsOf(k)} из ${ALL} · ${E('🪙','xs')} ${coinsOf(k)} · был(а): ${fmtD(k.at)}</p><p style="margin:0">Код входа: <b id="kpin">••••</b> <button class="ghost" data-act="showpin">Показать</button></p></div></div>
@@ -1678,7 +1684,10 @@ function openSec(i){S.sec=i;S.card=firstOpen(i);const s=LS().secs[i];if(s.has&&!
 /* ---------- домашка и трудные задания ---------- */
 let Q=null;
 const hwIds=h=>(h&&Array.isArray(h.secs)?h.secs:[]).filter(k=>SECK[k]).flatMap(k=>LESSONS[SECK[k][0]].secs[SECK[k][1]].ids);
-const hwOf=k=>{const h=k&&k.hw;if(!h||!h.id)return null;const ids=hwIds(h);if(!ids.length)return null;const d=(k.hwd||{})[h.id]||{},n=ids.filter(x=>d[x]).length;return{h,ids,d,n,T:ids.length,ok:n===ids.length}};
+const hwFiles=h=>(h&&Array.isArray(h.files)?h.files:[]).filter(f=>f&&f.id);
+/* own — своё задание учителя (файлы или только текст), ученик отмечает его сам кнопкой «Всё готово» */
+const hwOf=k=>{const h=k&&k.hw;if(!h||!h.id)return null;const ids=hwIds(h),own=hwFiles(h).length||(!ids.length&&h.text)?1:0;if(!ids.length&&!own)return null;const d=(k.hwd||{})[h.id]||{},c=ids.filter(x=>d[x]).length,n=c+(own&&d.own?1:0),T=ids.length+own;return{h,ids,own,d,c,n,T,ok:n===T}};
+const hwWhat=w=>[...(w.h.secs||[]).filter(x=>SECK[x]).map(secName),...(w.own?[hwFiles(w.h).length?'задание учителя: '+hwFiles(w.h).map(f=>f.n).join(', '):'задание учителя']:[])].join(', ');
 const hardOf=k=>Object.entries((k&&k.miss)||{}).filter(([x,n])=>n>0&&CPOS[x]).sort((a,b)=>b[1]-a[1]).map(([x])=>x);
 const cardOf=x=>{const[L,i,j]=CPOS[x];return LESSONS[L].secs[i].cards[j]};
 const cardName=x=>{const c=cardOf(x);return c.w?c.w.join(' '):typeof c.a==='number'?nw(c.a):c.a||c.q};
@@ -1698,14 +1707,82 @@ function qStart(t){
 }
 function qCard(){const[L,i,j]=CPOS[Q.list[Q.pos]];S.les=L;S.sec=i;S.card=j;card()}
 function qEnd(){
- const k=kid(),hw=Q.t==='hw',left=Q.list.filter(x=>!isDone(x)).length;S.view='qend';closeOver();
- app.innerHTML=`<section class="hero band">${deco}<div class="hwrap"><div class="mascot">${alienSVG(k)}<div class="bub">${left?'Almost!':'Great job!'}</div></div><div class="htext"><h1>${left?'Осталось ещё '+left:hw?'Домашка сделана!':'Трудное повторили!'}</h1><p>${left?'Вернись к пропущенным заданиям и закончи их.':hw?'Учитель уже видит, что всё готово.':'Задания, решённые с первого раза, больше не считаются трудными.'}</p><div class="row2">${left?`<button class="big" data-act="qagain">Доделать →</button>`:''}<button class="${left?'ghost':'big'}" data-act="go-alien">К инопланетянину</button><button class="ghost" data-act="home">На главную</button></div></div></div></section>`;
+ const k=kid(),hw=Q.t==='hw',left=Q.list.filter(x=>!isDone(x)).length,rest=hw&&(w=>w&&!w.ok)(hwOf(k));S.view='qend';closeOver();
+ app.innerHTML=`<section class="hero band">${deco}<div class="hwrap"><div class="mascot">${alienSVG(k)}<div class="bub">${left?'Almost!':'Great job!'}</div></div><div class="htext"><h1>${left?'Осталось ещё '+left:hw?(rest?'Почти всё!':'Домашка сделана!'):'Трудное повторили!'}</h1><p>${left?'Вернись к пропущенным заданиям и закончи их.':hw?(rest?'Осталось задание учителя: открой его на главной.':'Учитель уже видит, что всё готово.'):'Задания, решённые с первого раза, больше не считаются трудными.'}</p><div class="row2">${left?`<button class="big" data-act="qagain">Доделать →</button>`:''}<button class="${left?'ghost':'big'}" data-act="go-alien">К инопланетянину</button><button class="ghost" data-act="home">На главную</button></div></div></div></section>`;
  hud();window.scrollTo(0,0);if(!left){fanfare();say('Great job!')}
 }
 function todoBlock(k){
  const w=hwOf(k),hard=hardOf(k);if(!w&&!hard.length)return'';
- return `<section class="band todo"><div class="wrap todog">${w?`<div class="tcard"><h2>${w.ok?'Домашка сделана ✓':'Домашка'}</h2><p>${w.h.secs.filter(x=>SECK[x]).map(x=>esc(secName(x))).join(', ')}${w.h.text?`<br><i>«${esc(w.h.text)}»</i>`:''}</p><span class="pbar"><i style="width:${w.n/w.T*100}%"></i></span><p class="mute">${w.n} из ${w.T}${w.h.due?' · до '+dueTxt(w.h.due):''}${w.ok?'':' · за домашку +15 монеток'}</p>${w.ok?'':`<button class="big" data-act="hw">${w.n?'Продолжить':'Начать'} домашку →</button>`}</div>`:''}${hard.length?`<div class="tcard"><h2>Повтори трудное</h2><p>Здесь задания, где были ошибки: ${hard.slice(0,4).map(x=>esc(cardName(x))).join(', ')}${hard.length>4?' и другие':''}.</p><button class="ghost" data-act="rev">Повторить: ${Math.min(15,hard.length)} →</button></div>`:''}</div></section>`;
+ return `<section class="band todo"><div class="wrap todog">${w?`<div class="tcard"><h2>${w.ok?'Домашка сделана ✓':'Домашка'}</h2>${w.ids.length?`<p>${w.h.secs.filter(x=>SECK[x]).map(x=>esc(secName(x))).join(', ')}</p>`:''}${w.h.text?`<p class="hwt">${esc(w.h.text)}</p>`:''}${fileList(hwFiles(w.h))}<span class="pbar"><i style="width:${w.n/w.T*100}%"></i></span><p class="mute">${w.n} из ${w.T}${w.h.due?' · до '+dueTxt(w.h.due):''}${w.ok?'':' · за домашку +15 монеток'}</p><div class="row2">${w.c<w.ids.length?`<button class="big" data-act="hw">${w.c?'Продолжить':'Начать'} ${w.own?'задания':'домашку'} →</button>`:''}${w.own&&!w.d.own?`<button class="${w.c<w.ids.length?'ghost':'big'}" data-act="owndone">${w.ids.length?'Задание учителя сделано':'Всё готово!'} ✓</button>`:''}</div></div>`:''}${hard.length?`<div class="tcard"><h2>Повтори трудное</h2><p>Здесь задания, где были ошибки: ${hard.slice(0,4).map(x=>esc(cardName(x))).join(', ')}${hard.length>4?' и другие':''}.</p><button class="ghost" data-act="rev">Повторить: ${Math.min(15,hard.length)} →</button></div>`:''}</div></section>`;
 }
+
+/* ---------- файлы учителя ----------
+   Лежат в той же бесплатной базе: files/{id}_{номер куска}, кусок до 900 КБ. В домашке ученика (hw.files) — только
+   название, размер и длинный случайный id. Класть и удалять может учитель, открыть — тот, кто знает id. */
+const FMAX=5,FMB=6,PART=9e5,FURL={};let PICK=[];
+const FEXT={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',pdf:'application/pdf',mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',txt:'text/plain'};
+const fext=n=>(/\.([a-z0-9]+)$/i.exec(n||'')||['',''])[1].toLowerCase();
+const fkind=f=>{const t=FEXT[fext(f.n)]||'';return t.startsWith('image/')?'img':t.startsWith('audio/')?'aud':t==='application/pdf'?'pdf':'doc'};
+const FIC={img:'🖼️',aud:'🎧',pdf:'📄',doc:'📎'};
+const fsize=b=>b<1e6?Math.max(1,Math.round(b/1e3))+' КБ':(b/1e6).toFixed(1).replace('.',',')+' МБ';
+const fileList=l=>l.length?`<div class="files">${l.map(f=>`<button type="button" class="ghost" data-act="file" data-id="${esc(f.id)}">${FIC[fkind(f)]} <span>${esc(f.n)}</span></button>`).join('')}</div>`:'';
+const pickList=()=>PICK.length?`<ul class="fpick">${PICK.map((p,i)=>`<li><span>${FIC[fkind(p)]} ${esc(p.n)} <small class="mute">${fsize(p.b.size)}</small></span><button type="button" class="ghost" data-act="unpick" data-i="${i}" aria-label="Убрать файл ${esc(p.n)}">✕</button></li>`).join('')}</ul>`:'';
+/* фото с телефона весит 3–8 МБ: уменьшаем, чтобы лист читался и быстро открывался */
+async function shrink(file){
+ let bm=null;try{bm=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){return null}
+ const k=Math.min(1,2000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();
+ return new Promise(ok=>c.toBlob(ok,'image/jpeg',.84));
+}
+async function pickFiles(list){
+ const no=[];
+ for(const f of list){
+  if(PICK.length>=FMAX){no.push(`Можно прикрепить до ${FMAX} файлов`);break}
+  let n=f.name||'файл',b=f;const pic=/^image\//.test(f.type||FEXT[fext(n)]||'')||/\.(heic|heif)$/i.test(n);
+  if(pic&&(f.size>6e5||!FEXT[fext(n)])){const j=await shrink(f);if(j){b=j;n=n.replace(/\.[a-z0-9]+$/i,'')+'.jpg'}}
+  if(!FEXT[fext(n)]){no.push('Не подойдёт: '+esc(n)+'. Можно фото, PDF, Word или аудио');continue}
+  if(b.size>FMB*1e6){no.push(`Больше ${FMB} МБ: ${esc(n)}`);continue}
+  if(!b.size){no.push('Файл пустой: '+esc(n));continue}
+  if(n.length>60)n=n.slice(0,60-fext(n).length-2)+'….'+fext(n);
+  PICK.push({n,b});
+ }
+ const el=$('#hwfl');if(el)el.innerHTML=pickList();if(no.length)toast(no.join('<br>'));
+}
+const fref=(id,i)=>FB.doc(FS,'files',id+'_'+i);
+async function sendFiles(list,step){
+ const out=[];if(!list.length)return out;
+ if(!navigator.onLine)throw new Error('offline');
+ try{for(const p of [...list]){step(out.length+1,list.length);
+  const u=new Uint8Array(await p.b.arrayBuffer()),f={id:'f'+newId(),n:p.n,s:u.length,p:Math.ceil(u.length/PART)};out.push(f);
+  for(let i=0;i<f.p;i++)await FB.setDoc(fref(f.id,i),{i,at:Date.now(),d:FB.Bytes.fromUint8Array(u.slice(i*PART,(i+1)*PART))});
+ }}catch(e){wipeFiles(out);throw e}
+ return out;
+}
+const wipeFiles=l=>{if(MODE==='cloud')l.forEach(f=>{for(let i=0;i<Math.min(+f.p||0,9);i++)FB.deleteDoc(fref(f.id,i)).catch(()=>{})})};
+/* файл удаляем, когда он не нужен ни одному ученику (домашка всему классу хранит его один раз) */
+function dropFiles(l){const used=new Set(Object.values(KIDS).flatMap(k=>hwFiles(k.hw).map(f=>f.id))),seen=new Set();wipeFiles(l.filter(f=>!used.has(f.id)&&!seen.has(f.id)&&seen.add(f.id)))}
+const fileById=id=>[kid(),KIDS[TK]].flatMap(k=>hwFiles(k&&k.hw)).find(f=>f.id===id);
+async function fileUrl(f){
+ if(FURL[f.id])return FURL[f.id];
+ const s=await Promise.all(Array.from({length:Math.min(+f.p||0,9)},(_,i)=>FB.getDoc(fref(f.id,i))));
+ if(!s.length||s.some(x=>!x.exists()))throw new Error('no file');
+ return FURL[f.id]=URL.createObjectURL(new Blob(s.map(x=>x.data().d.toUint8Array()),{type:FEXT[fext(f.n)]||'application/octet-stream'}));
+}
+async function showFile(id){
+ const f=fileById(id);if(!f)return;
+ over(`<h2 class="fname">${esc(f.n)}</h2><div id="fbox"><p class="mute">Открываем…</p></div>`,true);$('#over .win').classList.add('fwin');
+ try{
+  const u=await fileUrl(f),t=fkind(f),x=$('#fbox');if(!x)return;
+  x.innerHTML=(t==='img'?`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="${esc(f.n)}"></a>`:t==='aud'?`<audio controls src="${u}"></audio>`:'')+`<div class="row2 c">${t==='img'||t==='pdf'?`<a class="big" href="${u}" target="_blank" rel="noopener">${t==='pdf'?'Открыть PDF':'Во весь экран'}</a>`:''}<a class="${t==='doc'?'big':'ghost'}" href="${u}" download="${esc(f.n)}">Скачать</a></div>`;
+ }catch(e){console.warn(e);const x=$('#fbox');if(x)x.innerHTML=`<p>${navigator.onLine?'Файл не нашёлся. Скажи учителю, пусть прикрепит его ещё раз.':'Нет интернета. Попробуй, когда появится сеть.'}</p>`}
+}
+function ownDone(){
+ const k=kid(),w=hwOf(k);if(!w||!w.own||w.d.own)return;
+ const day=dayKey(),p={at:Date.now(),hwd:{[w.h.id]:{own:1}},days:{[day]:(+((k.days||{})[day])||0)+1}},all=w.c===w.ids.length&&!(k.bonus||{})['hw_'+w.h.id];
+ if(all)p.bonus={['hw_'+w.h.id]:15};
+ patch(ME,p);fanfare();say('Great job!');if(all)coinS();toast(all?`Домашка сделана! +15 ${E('🪙')}`:'Отмечено! Осталось доделать задания');goHome();
+}
+document.addEventListener('change',e=>{if(e.target.id==='hwpick'){DIRTY=true;const l=[...e.target.files];e.target.value='';pickFiles(l)}});
 
 /* ---------- урок вместе на двух устройствах ---------- */
 let LIVE=null,FOLLOW=null,LEFT=lsGet('eg-left',''),GOTK=null;
@@ -1757,16 +1834,18 @@ function showLive(){
 /* ---------- кабинет: блоки карточки ученика ---------- */
 function hwForm(k){
  const w=hwOf(k);
- return `<div class="panel"><h2>Домашка</h2>${w?`<p class="note" style="margin:0 0 14px"><b>${w.ok?'Сделана ✓':late(w)?'Просрочена':'Задана'}: ${w.n} из ${w.T}</b><br>${w.h.secs.filter(x=>SECK[x]).map(x=>esc(secName(x))).join(', ')}${w.h.due?' · до '+dueTxt(w.h.due):''} <button class="ghost" data-act="hwdel">Убрать</button></p>`:''}
+ return `<div class="panel"><h2>Домашка</h2>${w?`<p class="note" style="margin:0 0 14px"><b>${w.ok?'Сделана ✓':late(w)?'Просрочена':'Задана'}: ${w.n} из ${w.T}</b><br>${esc(hwWhat(w))}${w.h.due?' · до '+dueTxt(w.h.due):''} <button class="ghost" data-act="hwdel">Убрать</button></p>${w.h.text?`<p class="hwt">${esc(w.h.text)}</p>`:''}${fileList(hwFiles(w.h))}`:''}
 <form id="hwf">${LESSONS.map((l,L)=>`<details${L===firstL(k)?' open':''}><summary>Урок ${L+1}. ${l.t}</summary><div class="chips">${l.secs.map((s,i)=>`<label><input type="checkbox" name="sec" value="${s.key}"><span>${s.ru} · ${got(L,i,k.done||{})}/${s.cards.length}</span></label>`).join('')}</div></details>`).join('')}
 <div class="two"><label>Сделать до<input type="date" name="due" min="${dayKey()}"></label><label>Кому<select name="who"><option value="one">Только этому ученику</option><option value="all">Всему классу</option></select></label></div>
-<label>Записка ученику<input name="t" maxlength="80" placeholder="Например: читай вслух!"></label><button class="big" type="submit">Задать домашку</button><p class="mute" style="margin:0">Новая домашка заменяет прошлую.</p></form></div>`;
+<label>Своё задание или записка<textarea name="t" maxlength="600" rows="3" placeholder="Например: выучи слова на фото и напиши с ними 5 предложений"></textarea></label>
+<div><b>Файлы</b><div id="hwfl">${pickList()}</div>${MODE==='cloud'?`<label class="ghost addf"><input type="file" id="hwpick" multiple accept="image/*,audio/*,application/pdf,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt">📎 Прикрепить файл</label><p class="mute" style="margin:8px 0 0">Фото листа, PDF, Word или аудио: до ${FMAX} файлов, каждый до ${FMB} МБ.</p>`:'<p class="mute" style="margin:6px 0 0">Файлы работают, когда подключена общая база.</p>'}</div>
+<button class="big" type="submit">Задать домашку</button><p class="mute" style="margin:0">Можно отметить разделы, написать своё задание, прикрепить файлы или всё сразу. Новая домашка заменяет прошлую.</p></form></div>`;
 }
 const firstL=k=>{for(let L=0;L<LESSONS.length;L++)if(lgot(L,k.done||{})<LESSONS[L].total)return L;return 0};
 function hardPanel(k){const h=hardOf(k);return `<div class="panel"><h2>Что повторить</h2>${h.length?`<p class="mute" style="margin:0 0 10px">Задания, где ученик ошибался. Они исчезают, когда он решит их с первого раза в «Повтори трудное».</p><ul class="gl" style="margin:0">${h.slice(0,12).map(x=>`<li>${esc(cardName(x))} <span class="mute">— ${esc(cardOf(x).q||'собрать предложение')}, ошибок: ${k.miss[x]}</span></li>`).join('')}</ul>`:'<p class="mute" style="margin:0">Ошибок пока нет.</p>'}</div>`}
 function report(k){
  const w=hwOf(k),h=hardOf(k).slice(0,6),wk=week(k);
- return [`${k.name} — английский, ${new Date().toLocaleDateString('ru',{day:'numeric',month:'long'})}`,`Пройдено заданий: ${starsOf(k)} из ${ALL}.`,...LESSONS.map((l,L)=>[l,lgot(L,k.done||{}),L]).filter(x=>x[1]).map(([l,n,L])=>`Урок ${L+1} (${l.ru.toLowerCase()}): ${n} из ${l.total}.`),`За последние 7 дней: ${wk.n} заданий, дней с занятиями: ${wk.days}.`,h.length?`Стоит повторить: ${h.map(cardName).join(', ')}.`:'',w?`Домашнее задание: ${w.h.secs.filter(x=>SECK[x]).map(secName).join(', ')}${w.h.due?', сделать до '+dueTxt(w.h.due):''}. Готово ${w.n} из ${w.T}.`:''].filter(Boolean).join('\n');
+ return [`${k.name} — английский, ${new Date().toLocaleDateString('ru',{day:'numeric',month:'long'})}`,`Пройдено заданий: ${starsOf(k)} из ${ALL}.`,...LESSONS.map((l,L)=>[l,lgot(L,k.done||{}),L]).filter(x=>x[1]).map(([l,n,L])=>`Урок ${L+1} (${l.ru.toLowerCase()}): ${n} из ${l.total}.`),`За последние 7 дней: ${wk.n} заданий, дней с занятиями: ${wk.days}.`,h.length?`Стоит повторить: ${h.map(cardName).join(', ')}.`:'',w?`Домашнее задание: ${hwWhat(w)}${w.h.due?', сделать до '+dueTxt(w.h.due):''}. Готово ${w.n} из ${w.T}.`:''].filter(Boolean).join('\n');
 }
 
 /* ================= СОБЫТИЯ ================= */
@@ -1784,9 +1863,12 @@ document.addEventListener('submit',async e=>{
  if(f.id==='aw'){const c=+f.c.value||0,it=f.i.value,t=f.t.value.trim();if(!c&&!it&&!t){toast('Выберите монетки, подарок или напишите сообщение');return}
   const g={coins:c,text:t,at:Date.now()};if(it)g.item=it;const p={gifts:{['g'+Date.now().toString(36)]:g}};if(it)p.owned={[it]:0};
   patch(TK,p);fanfare();toast('Награда отправлена! Ученик увидит её при входе');tkidPage(TK,1);return}
- if(f.id==='hwf'){const secs=[...f.querySelectorAll('[name=sec]:checked')].map(x=>x.value);if(!secs.length){toast('Отметьте хотя бы один раздел');return}
-  const all=f.who.value==='all',ids=all?Object.keys(KIDS):[TK],hw={id:'h'+Date.now().toString(36),secs,due:f.due.value||'',text:f.t.value.trim(),at:Date.now()};
-  ids.forEach(i=>patch(i,{hw}));toast(all?'Домашка задана всему классу':'Домашка задана');tkidPage(TK,1);return}
+ if(f.id==='hwf'){const secs=[...f.querySelectorAll('[name=sec]:checked')].map(x=>x.value),text=f.t.value.trim();if(!secs.length&&!text&&!PICK.length){toast('Отметьте раздел, напишите задание или прикрепите файл');return}
+  const all=f.who.value==='all',to=TK,due=f.due.value||'',bt=f.querySelector('[type=submit]');if(bt.disabled)return;bt.disabled=true;DIRTY=true;
+  let files=[];try{files=await sendFiles(PICK,(i,n)=>{bt.textContent=`Загружаем файл ${i} из ${n}…`})}
+  catch(x){console.warn(x);if(bt.isConnected){bt.disabled=false;bt.textContent='Задать домашку'}toast(x&&x.code==='permission-denied'?'База пока не принимает файлы: нужно обновить её правила':'Файл не загрузился. Проверьте интернет и попробуйте ещё раз');return}
+  const ids=(all?Object.keys(KIDS):[to]).filter(i=>KIDS[i]),old=ids.flatMap(i=>hwFiles(KIDS[i].hw)),hw={id:'h'+Date.now().toString(36),secs,due,text,files,at:Date.now()};
+  ids.forEach(i=>patch(i,{hw}));dropFiles(old);toast(all?'Домашка задана всему классу':'Домашка задана');if(S.view==='tkid'&&TK===to)tkidPage(to,1);return}
  if(f.id==='addcode'){const o=fromCode(f.c.value);if(!o){toast('Код не распознан');return}const n=Object.keys(o).filter(x=>!(KIDS[TK].done||{})[x]).length;if(n)patch(TK,{done:o});toast(n?`Добавлено звёзд: ${n}`:'Новых звёзд в коде нет');tkidPage(TK,1);return}
 });
 document.addEventListener('click',async e=>{
@@ -1836,7 +1918,10 @@ document.addEventListener('click',async e=>{
  if(a==='start-sec'){if(Q)qCard();else{S.card=firstOpen(S.sec);card()}return}
  if(a==='hw'||a==='rev'){qStart(a);return}
  if(a==='qagain'){Q.pos=Math.max(0,Q.list.findIndex(x=>!isDone(x)));qCard();return}
- if(a==='hwdel'){patch(TK,{hw:{id:'',secs:[],due:'',text:''}});tkidPage(TK,1);return}
+ if(a==='hwdel'){const old=hwFiles(KIDS[TK].hw);patch(TK,{hw:{id:'',secs:[],due:'',text:'',files:[]}});dropFiles(old);tkidPage(TK,1);return}
+ if(a==='unpick'){PICK.splice(+b.dataset.i,1);$('#hwfl').innerHTML=pickList();return}
+ if(a==='file'){showFile(b.dataset.id);return}
+ if(a==='owndone'){ownDone();return}
  if(a==='report'){const t=report(KIDS[TK]);over(`<h2 style="font-size:30px">Отчёт родителям</h2><div class="code" id="pcode" style="white-space:pre-wrap;text-align:left;border:2px solid var(--line)">${esc(t)}</div><div class="row2 c"><button class="big" data-act="copy">Скопировать</button></div>`,true);return}
  if(a==='showpin'){const k=KIDS[TK];if(k)$('#kpin').textContent=String(k.pin);return}
  if(a==='kpinset'){askText('Код входа','Новый код ученика (4 цифры)','',4,v=>{if(!/^\d{4}$/.test(v))return'Ровно 4 цифры';const id=TK;relogin(id,KIDS[id].name,v).then(()=>{toast('Код ученика изменён');tkidPage(id,1)}).catch(()=>toast('У другого ученика уже такое имя и код'))},1);return}
@@ -1846,7 +1931,7 @@ document.addEventListener('click',async e=>{
   k.bonus=k.bonus||{};if(n)k.bonus['keep'+Date.now().toString(36)]=n;
   try{await writeWhole(TK,k);toast(`Урок ${L+1} сброшен`)}catch(err){toast('Не получилось сбросить')}tkidPage(TK,1);return}
  if(a==='delkid'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Удалить навсегда? Нажмите ещё раз';return}
-  const k=KIDS[TK];try{await removeKid(TK);toast('Ученик удалён: '+esc(k.name));if(ME===TK){ME=null;ACTING=false}TK=null;nav('#class')}catch(err){toast('Не получилось удалить')}return}
+  const k=KIDS[TK];try{await removeKid(TK);dropFiles(hwFiles(k.hw));toast('Ученик удалён: '+esc(k.name));if(ME===TK){ME=null;ACTING=false}TK=null;nav('#class')}catch(err){toast('Не получилось удалить')}return}
  if(!c||S.view!=='card')return;
  if(a==='pick'){
   if(cur.solved||b.classList.contains('bad'))return;
